@@ -891,7 +891,7 @@ const groupsAt = (b, time) => layout(b, time).columns.flatMap(o => o.used.map((c
 const cleanRoom = v => String(v || "").trim();
 const extraAt = (b, time) => (((S.day.extra || {})[b] || {})[time]) || [];
 // Rows dragged onto the sheet by hand: a new room, or another color group in a column's room.
-function addedRows(b, time, lay) {
+function addedRows(b, time, lay, moveThem) {
   const grown = new Set();
   extraAt(b, time).forEach(x => {
     const o = lay.columns.find(o => o.key === x.col);
@@ -901,6 +901,7 @@ function addedRows(b, time, lay) {
     o.used.push({ key: host ? roomKey(host, o.used.indexOf(host)) : x.id, room: host ? host.room : x.room, pid: x.id, proctors: x.proctors, color: x.color, seats: "", added: x.id });
     grown.add(o);
   });
+  if (moveThem) grown.forEach(moveThem);
   // Share the grade's students over the rooms again, then over the color groups inside each room.
   if (!lay.card) grown.forEach(o => {
     if (!o.count) return;
@@ -959,17 +960,21 @@ function layout(b, time) {
   const seen = {};
   lay.columns.forEach(o => { o.key = o.grade + "#" + (seen[o.grade] = (seen[o.grade] || 0) + 1); });   // names a column so it can be deleted and brought back
   const split = ((S.day.split || {})[b] || {})[time];
-  if (split) lay.columns.forEach(o => o.used.forEach((c, i) => {
+  const applySplit = (o, onlyAdded) => split && o.used.forEach((c, i) => {
+    if (onlyAdded && !c.added) return;
     const to = split[groupId(o, c, i)];
     if (!to || lay.columns.some(p => p !== o && p.used.some(d => cleanRoom(d.room) === to))) return;   // that room is taken by another grade now
     const mate = o.used.find(d => d !== c && cleanRoom(d.room) === to);
     c.key = mate ? roomKey(mate, o.used.indexOf(mate)) : to; c.room = to;
-  }));
-  addedRows(b, time, lay);
-  const shut = outAt(b, time).filter(e => e.shut).map(e => e.box);
+  });
+  lay.columns.forEach(o => applySplit(o, false));
+  addedRows(b, time, lay, o => applySplit(o, true));
+  const closed = outAt(b, time).filter(e => e.shut), shutRows = new Set(closed.flatMap(e => e.groups || [])), shutBoxes = closed.filter(e => !e.groups).map(e => e.box);   // old saves had no row list: they used the room
+  const shut = closed.length ? [1] : [];
   if (shut.length) lay.columns.forEach(o => {
     const boxAt = (c, i) => o.col + ":E:" + roomKey(c, i);
-    const gone = o.used.filter((c, i) => shut.includes(boxAt(c, i))), stay = o.used.filter((c, i) => !shut.includes(boxAt(c, i)));
+    const isShut = (c, i) => shutRows.has(groupId(o, c, i)) || shutBoxes.includes(boxAt(c, i));
+    const gone = o.used.filter((c, i) => isShut(c, i)), stay = o.used.filter((c, i) => !isShut(c, i));
     if (!gone.length || !stay.length) return;                       // nobody else in this grade: the room stays, with no examiner
     const key = c => roomKey(c, o.used.indexOf(c)), rooms = [...new Set(stay.map(key))], rows = rooms.map(k => stay.filter(c => key(c) === k));
     const cap = rows.map(r => +(dayRooms(b).find(x => cleanRoom(x.room) === cleanRoom(r[0].room)) || {}).seats || 999);
@@ -1315,7 +1320,8 @@ function examinerOut(key, time) {
     const column = layout(b, t).columns.find(o => o.used.some((c, i) => o.col + ":E:" + roomKey(c, i) === box));
     const rooms = column ? [...new Set(column.used.map((c, i) => column.col + ":E:" + roomKey(c, i)))] : [];
     const emptied = !inBox(got, box).length, closes = emptied && rooms.some(x => x !== box && inBox(got, x).length);
-    (mine[t] = mine[t] || []).push({ key, box, shut: closes, hollow: emptied && !closes });
+    const groups = column ? column.used.map((c, i) => [c, i]).filter(([c, i]) => column.col + ":E:" + roomKey(c, i) === box).map(([c, i]) => groupId(column, c, i)) : [];
+    (mine[t] = mine[t] || []).push({ key, box, groups, shut: closes, hollow: emptied && !closes });
     if (closes) shared++;
   }
   if (fresh) build(b);
