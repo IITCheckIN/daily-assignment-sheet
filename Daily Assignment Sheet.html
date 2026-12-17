@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Assignment Sheet</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: #111; background: #f4f4f6; font-size: 15px; }
+  input[type=radio], input[type=checkbox] { accent-color: #1d48c0; }
+  header { background: #061a53; border-bottom: 4px solid #e2222d; color: #fff; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  header h1 { font-size: 19px; margin: 0 12px 0 0; }
+  nav button { background: transparent; color: #fff; border: 1px solid #ffffff66; }
+  nav button.on { background: #fff; color: #061a53; }
+  #reset { margin-left: auto; background: #fff; color: #061a53; border-color: #fff; font-weight: bold; }
+  main { padding: 14px 16px 40px; }
+  button, select, input { font: inherit; padding: 5px 10px; border-radius: 6px; border: 1px solid #bbb; background: #fff; color: #111; }
+  button { cursor: pointer; }
+  button.main { background: #1d48c0; color: #fff; border-color: #1d48c0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 8px; font-size: 17px; }
+  kbd { border: 1px solid #999; border-bottom-width: 3px; border-radius: 4px; padding: 0 5px; background: #fafafa; font-size: 13px; }
+  .filebtn { display: inline-block; background: #1d48c0; color: #fff; border-radius: 6px; padding: 9px 18px; cursor: pointer; }
+  .filebtn.plain { background: #fff; color: #111; border: 1px solid #bbb; padding: 5px 10px; font-size: 15px; margin: 0; }
+  .uploads { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .uploads .card { margin: 0; }
+  .state { margin: 0 0 8px; font-weight: bold; }
+  .state.done { color: #1d6b2a; }
+  .state.todo { color: #666; }
+  .state.wrong { color: #a11313; }
+  .paste { display: block; width: 100%; font: inherit; border: 2px dashed #1d48c0; border-radius: 8px; padding: 8px 10px; background: #f4f7ff; resize: none; }
+  #scheduleCard .paste { margin-top: 8px; }
+  .uploads .muted { margin: 8px 0 0; }
+  .uploads.compact .card { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px; padding: 10px 12px; }
+  .uploads.compact h2, .uploads.compact .state { margin: 0; }
+  .uploads.compact .filebtn { padding: 4px 10px; margin-left: auto; }
+  .uploads.compact .paste { flex: 1 1 100%; margin: 0; padding: 5px 10px; }
+  .uploads.compact #rosterCard .state { line-height: 32px; }
+  .alerts div { padding: 6px 10px; border-radius: 6px; margin-bottom: 4px; background: #fff4ce; border: 1px solid #e3c65a; }
+  .alerts div.bad { background: #fde2e2; border-color: #e19a9a; }
+  .alerts div.good { background: #e4f5e4; border-color: #9fcf9f; }
+  .wrap { overflow-x: auto; background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 10px; }
+  .session { margin-bottom: 14px; }
+  .session h3 { margin: 0 0 6px; font-size: 16px; }
+  .title { font-size: 22px; font-weight: bold; border: 0; border-bottom: 2px solid #111; border-radius: 0; width: 100%; padding: 2px 0; margin-bottom: 10px; }
+  table.sheet { border-collapse: collapse; table-layout: fixed; }
+  .tablerow { display: flex; gap: 8px; align-items: flex-start; }
+  .tablerow > table { flex: none; }
+  .plus { position: sticky; right: 4px; flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; background: #1d48c0; color: #fff; border-color: #1d48c0; }
+  .sheet th, .sheet td { border: 1px solid #222; height: 27px; padding: 1px 4px; text-align: center; overflow: hidden; }
+  .sheet th { background: #d9d9d9; font-weight: normal; cursor: pointer; }
+  .sheet th .x { margin-left: 8px; padding: 0 6px; font-size: 12px; line-height: 16px; border-radius: 4px; color: #a11313; }
+  .sheet td.label { background: #fce4d6; width: 92px; }
+  .sheet tr.gap td { background: #d9d9d9; }
+  .sheet col.label { width: 92px; }
+  .sheet col.cls { width: 300px; }
+  .chip { display: inline-block; cursor: grab; padding: 0 4px; border-radius: 4px; user-select: none; }
+  .chip:hover { text-decoration: underline; }
+  .chip.sel { outline: 3px solid #111; background: #fff; color: #111; }
+  .open { color: #8a0000; font-style: italic; background: #ffffffcc; font-size: 13px; }
+  .open { display: inline-block; }
+  .sheet td.drop { position: relative; }
+  .sheet td .x.corner { position: absolute; top: 2px; right: 2px; margin: 0; }
+  .sheet td.hasx { padding-left: 22px; padding-right: 22px; }
+  .noexam { color: #8a0000; font-style: italic; font-size: 13px; display: inline-block; background: #ffffffcc; }
+  .over { outline: 3px dashed #111; outline-offset: -3px; }
+  .room { cursor: grab; border-bottom: 1px dotted currentColor; user-select: none; }
+  .history { margin-left: auto; }
+  button:disabled { opacity: .45; cursor: default; }
+  .movebar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; background: #fff; border: 1px solid #bbb; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; }
+  .row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+  .row .session { flex: 1; min-width: 0; margin: 0; }
+  .side { width: 260px; flex: none; position: sticky; top: 62px; max-height: calc(100vh - 72px); overflow-y: auto; }
+  .side .card { padding: 10px 12px; margin: 0; }
+  .side .tray { margin-top: 8px; }
+  .person { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
+  .person .chip { flex: 1; margin-top: 0 !important; }
+  .person button, .deleted button { padding: 0 8px; }
+  .deleted { margin-top: 8px; color: #666; font-size: 13px; }
+  .everyone .groups { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 10px; align-items: flex-start; }
+  .everyone h4 { margin: 0 0 4px; font-size: 14px; }
+  .everyone ul { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .everyone li { padding: 1px 0; }
+  .helpers { margin-top: 8px; border: 1px solid #ccc; border-radius: 8px; padding: 4px 6px; font-size: 14px; }
+  .helpers summary { cursor: pointer; }
+  .helpers .chip { display: block; border: 1px solid #999; background: #fff; margin-top: 4px; padding: 2px 6px; overflow-wrap: anywhere; }
+  .helpers .chip.sel { outline: 3px solid #111; }
+  .helpers[open] { max-height: 30vh; overflow-y: auto; }
+  .colors { margin-top: 8px; }
+  .colors b { display: block; font-size: 13px; }
+  .roomcard { display: inline-block; margin: 4px 4px 0 0; padding: 2px 8px; border: 1px solid #1d48c0; border-radius: 5px; background: #f4f7ff; font-size: 13px; cursor: grab; user-select: none; }
+  .roomcard.sel { outline: 3px solid #111; outline-offset: 1px; }
+  .colors .add { display: block; margin-top: 6px; padding: 2px 8px; font-size: 13px; }
+  .tally { cursor: pointer; border-bottom: 1px dotted currentColor; }
+  .sheet td .x { margin-left: 6px; padding: 0 5px; font-size: 11px; line-height: 14px; border-radius: 4px; color: #a11313; }
+  .paint { display: inline-block; margin: 4px 4px 0 0; padding: 2px 8px; border: 1px solid #333; border-radius: 5px; font-size: 13px; cursor: grab; user-select: none; }
+  .paint.sel { outline: 3px solid #111; outline-offset: 1px; }
+  .sheet td[data-group] { cursor: grab; }
+  .tray { min-height: 56px; max-height: 30vh; overflow-y: auto; border: 1px dashed #aaa; border-radius: 8px; padding: 4px 6px; }
+  .tray b { display: block; font-size: 13px; }
+  @media (max-width: 900px) { .row { display: block; } .side { width: auto; position: static; max-height: none; margin-top: 8px; } }
+  .tray .chip { display: block; border: 1px solid #999; background: #fff; margin-top: 4px; padding: 2px 6px; overflow-wrap: anywhere; }
+  .tray small, .muted { color: #666; }
+  table.edit { border-collapse: collapse; }
+  .edit th { text-align: left; font-weight: bold; padding: 4px 6px; }
+  .edit td { padding: 3px 6px; }
+  .edit input[type=number] { width: 75px; }
+  .columns { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .swatch { display: inline-block; width: 16px; height: 16px; border: 1px solid #333; vertical-align: middle; margin-right: 4px; }
+  dialog { border: 1px solid #888; border-radius: 10px; padding: 16px; min-width: 300px; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 9px 16px; border-radius: 8px; display: none; max-width: 90vw; z-index: 9; }
+  .hidden { display: none; }
+  @media print {
+    @page { size: landscape; margin: 0.3in; }
+    body { background: #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    header, .noprint, .open { display: none !important; }
+    .session { margin: 0; }
+    .row { display: block; margin: 0; }
+    .row ~ .row { break-before: page; }
+    main { padding: 0; }
+    .wrap { border: 0; padding: 0; overflow: visible; }
+    .title { font-size: 15pt; }
+    table.sheet { width: 100%; font-size: 12pt; }
+    .tablerow { display: block; }
+    .sheet col.label, .sheet td.label { width: 96px; white-space: nowrap; }
+    .sheet col.cls { width: auto; }
+    .chip { padding: 0; }
+    .room { border: 0; }
+    .sheet td.hasx { padding-left: 4px; padding-right: 4px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Daily Assignment Sheet</h1>
+  <nav id="nav">
+    <button data-tab="today" class="on">Today</button>
+    <button data-tab="people">People</button>
+    <button data-tab="rooms">Rooms</button>
+    <button data-tab="setup">Colors &amp; setup</button>
+  </nav>
+  <button id="reset" data-act="reset" title="Clear the screen for another day">Reset for a new day</button>
+</header>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" class="noprint"></div>
+
+<script>
+"use strict";
+const STORE = "dailyAssignment.v1";
+const DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+
+function defaults() {
+  return {
+    settings: {
+      buildings: ["Hermann Hall", "Stuart Hall", "IIT Tower"],
+      roles: { "Group Examiner": "examiner", "Individual Examiner": "examiner", "Proctor": "proctor", "Admin": "off", "Check-In": "off", "Supervisor": "off" },
+      times: ["8:00 AM", "10:00 AM", "1:00 PM", "3:00 PM"],
+      colors: [["Red","#ff0000"],["Yellow","#ffff00"],["Green","#00b050"],["Pink","#ff40f0"],["Purple","#7030a0"],["Light Blue","#00b0f0"],["Orange","#ffc000"],["Dark Blue","#002060"],["Brown","#6b3a1e"],["Black","#000000"]],
+      version: 4, minClass: 10, perClass: 25, perClassProctors: 2, mixGrades: "K, 1, 2",
+      rooms: defaultRooms(),
+      people: {}
+    },
+    day: emptyDay(),
+    rosters: {},
+    lastRoster: "",
+    saved: {},
+    time: "all",
+    building: "Hermann Hall"
+  };
+}
+function emptyDay() { return { rooms: {}, done: {}, date: "", dow: "", people: [], open: [], unread: [], plans: {}, away: {}, removed: {}, swaps: {}, paint: {}, extra: {}, typed: {}, gone: {}, headers: {}, titles: {}, edited: {}, stale: {}, seed: 1 }; }
+
+let S = load();
+// Undo and redo keep the day as it was before each change. Loading a different schedule or day starts them over.
+const hist = { undo: [], redo: [], last: "", date: "" };
+const absorb = () => { hist.last = JSON.stringify(S.day); hist.date = S.day.date; };   // not a change of the user's: the app built something
+const rebase = () => { hist.undo = []; hist.redo = []; absorb(); };
+function track() {
+  const now = JSON.stringify(S.day);
+  if (now === hist.last) return;
+  if (hist.date !== S.day.date) { hist.undo = []; hist.redo = []; }
+  else { hist.undo.push(hist.last); if (hist.undo.length > 60) hist.undo.shift(); hist.redo = []; }
+  hist.last = now; hist.date = S.day.date;
+}
+function stepHistory(back) {
+  track();
+  const from = back ? hist.undo : hist.redo, to = back ? hist.redo : hist.undo;
+  if (!from.length) { toast(back ? "Nothing to undo." : "Nothing to redo."); return; }
+  to.push(hist.last);
+  const json = from.pop();
+  S.day = Object.assign(emptyDay(), JSON.parse(json));
+  hist.last = json; hist.date = S.day.date;
+  keepDay(); selected = null; selectedColor = null;
+  toast(back ? "Undone." : "Redone.");
+}
+absorb();
+let tab = "today", wholeDay = false, selectedRoom = null, dragNew = null, dragSide = false, selectedColor = null, selected = null, selectedFrom = null;
+
+// seats = most the room holds; batch = most kids with one color card.
+function defaultRooms() {
+  const list = rows => rows.map(([room, seats, color, batch]) => ({ room, seats, batch: batch || seats, proctors: 2, color }));
+  return {
+    "Hermann Hall": list([["005",20,"Red"], ["007",30,"Yellow"], ["003",20,"Green"], ["010",20,"Dark Blue"], ["002",75,"Pink",20]]),
+    "Stuart Hall": list([["220",25,"Red"], ["238",25,"Yellow"], ["239",25,"Green"], ["201",25,"Pink"], ["204",25,"Purple"], ["212",12,"Light Blue"], ["213",15,"Orange"]])
+  };
+}
+function upgrade(st) {          // settings saved by earlier versions
+  if (st.version >= 4) return st;
+  if (st.version < 2) {
+    const has = n => st.colors.find(c => c[0].toLowerCase() === n.toLowerCase());
+    const blue = has("Blue");
+    if (blue && !has("Light Blue") && blue[1] === "#00b0f0") {
+      blue[0] = "Light Blue";
+      Object.values(st.people).forEach(p => { if (p.color === "Blue") p.color = "Light Blue"; });
+    }
+    const purple = has("Purple");
+    if (purple && purple[1] === "#8e44c9") purple[1] = "#7030a0";
+    [["Light Blue","#00b0f0"],["Dark Blue","#002060"],["Brown","#6b3a1e"],["Black","#000000"],["Purple","#7030a0"]].forEach(c => { if (!has(c[0])) st.colors.push(c); });
+  }
+  // Rooms used to be kept in fixed groups; now each building has one list.
+  st.buildings = [...new Set(["Hermann Hall", "Stuart Hall", "IIT Tower", ...(st.buildings || [])])];
+  Object.keys(st.rooms).forEach(b => st.rooms[b] = st.rooms[b].flat().map(r => Object.assign({ batch: r.seats }, r)));
+  Object.assign(st.rooms, defaultRooms());
+  st.version = 4;
+  return st;
+}
+function withDefaults(saved) {
+  if (saved.roles && !saved.roles["Individual Examiner"]) saved.roles["Individual Examiner"] = "examiner"; return Object.assign(defaults().settings, upgrade(Object.assign({ version: 1, colors: [], rooms: {}, people: {} }, saved))); }
+function load() {
+  const d = defaults();
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE));
+    if (s && s.settings) {
+      if (!(s.settings.version >= 4)) [s.day, ...Object.values(s.saved || {})].forEach(d => d && Object.assign(d, { rooms: {}, plans: {}, headers: {}, edited: {}, stale: {}, done: {} }));
+      const out = { settings: withDefaults(s.settings), day: Object.assign(emptyDay(), s.day), rosters: s.rosters || {}, lastRoster: s.lastRoster || "", saved: s.saved || {}, time: "all", building: s.building || d.building };
+      if (s.roster) { out.rosters[s.roster.date] = s.roster; out.lastRoster = s.roster.date; }
+      if (!out.settings.buildings.includes(out.building)) out.building = out.settings.buildings[0];
+      return out;
+    }
+  } catch (e) {}
+  return d;
+}
+const dateValue = d => { const [m, day, y] = d.split("/").map(Number); return new Date(y, m - 1, day).getTime(); };
+const KEEP_DAYS = 7;   // how many days the app remembers
+function keepDay() {
+  if (!S.day.date) return;
+  S.saved[S.day.date] = S.day;
+  Object.keys(S.saved).sort((a, b) => dateValue(b) - dateValue(a)).slice(KEEP_DAYS).forEach(d => { delete S.saved[d]; delete S.rosters[d]; });
+}
+function openDay(date) { keepDay(); if (S.saved[date]) S.day = S.saved[date]; S.time = "all"; selected = null; rebase(); }
+function save() { track(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast("This browser would not save your settings."); } }
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const keyOf = full => full.trim().toLowerCase().replace(/\s+/g, " ");
+const loose = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "").replace(/(.)\1+/g, "$1");
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t.timer); t.timer = setTimeout(() => t.style.display = "none", 5000); }
+function toMin(t) {
+  const m = String(t).trim().match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*([ap])\.?m\.?$/i);
+  if (!m) return null;
+  return ((+m[1] % 12) + (m[3].toLowerCase() === "p" ? 12 : 0)) * 60 + +(m[2] || 0);
+}
+const shortTime = min => `${(Math.floor(min / 60) % 12) || 12}:${String(min % 60).padStart(2, "0")}`;
+const gradeRank = g => g === "K" ? 0 : g === "PK" ? -1 : /^\d+$/.test(g) ? +g : 99;
+const gradeLabel = g => {
+  if (!g) return "";
+  if (!/^\d+$/.test(g)) return g + " Grade";
+  const n = +g, end = (n % 100 >= 11 && n % 100 <= 13) ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th");
+  return n + end + " Grade";
+};
+// White lettering on dark colors.
+const ink = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 < 0.28 ? "#ffffff" : "#000000"; };
+const colorHex = name => { const c = S.settings.colors.find(x => x[0] === name); return c && /^#[0-9a-f]{6}$/i.test(c[1]) ? c[1] : "#ffffff"; };
+
+/* ---------- reading what was pasted ---------- */
+// Same number of words, and at most two letters missing from the end.
+const nearBuilding = (typed, list) => list.find(b => typed.trim().split(/\s+/).length === b.split(/\s+/).length && loose(b).startsWith(loose(typed)) && loose(typed).length >= loose(b).length - 2);
+
+// The location as written in When To Work, matched to one already known when it is the same place.
+const sameText = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const placeName = (typed, list) => list.find(b => sameText(b) === sameText(typed)) || (!/\d/.test(typed) && typed.length > 4 && nearBuilding(typed, list)) || typed;
+
+function parseBoxes(boxes, buildings, roles) {
+  const found = { dow: "", date: "", people: [], open: [], unread: [], newBuildings: [], newRoles: [] };
+  const timeRe = /(\d{1,2}(?::\d{2})?\s*[ap]m)\s*[-–—]?\s*(\d{1,2}(?::\d{2})?\s*[ap]m)/i;
+  let role = null;
+  for (const box of boxes) {
+    const d = box.match(/\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\s*[-–,]\s*([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{4})/);
+    if (d && !found.date) { found.dow = d[1]; found.date = `${MONTHS.indexOf(d[2].slice(0, 3).toLowerCase()) + 1}/${+d[3]}/${d[4]}`; continue; }
+    const heading = Object.keys(roles).find(r => r.toLowerCase() === box.toLowerCase());
+    if (heading) { role = heading; continue; }
+    const t = box.match(timeRe);
+    if (!t) {
+      // a position heading the app has not seen before
+      if (role && box !== "Time" && /^[A-Za-z][A-Za-z &\/()'-]{2,40}$/.test(box)) { role = box; found.newRoles.push(box); }
+      continue;
+    }
+    if (!role) continue;
+    const name = box.slice(0, t.index).trim().replace(/(\S)-\s+(?=\S)/g, "$1-");
+    let place = box.slice(t.index + t[0].length).trim(), floor = "";
+    const level = place.match(/\s+(\d+(?:st|nd|rd|th))\s+floor$/i);
+    if (level) { floor = level[1]; place = place.slice(0, level.index); }
+    place = place.replace(/^(group|individual)\s+testing\b\s*/i, "").trim();
+    if (!place) { found.unread.push(box); continue; }
+    const building = placeName(place, buildings.concat(found.newBuildings));
+    if (!buildings.includes(building) && !found.newBuildings.includes(building)) found.newBuildings.push(building);
+    const entry = { role, building, floor, start: toMin(t[1].replace(/\s/g, "")), end: toMin(t[2].replace(/\s/g, "")) };
+    if (!name) { found.open.push(entry); continue; }
+    entry.full = name; entry.key = keyOf(name);
+    found.people.push(entry);
+  }
+  return found;
+}
+
+/* ---------- one entry per person ---------- */
+// Earlier readings could put a heading or a location in front of a name, so one person appeared twice.
+function tidyName(full) {
+  let n = String(full).replace(/(\S)-\s+(?=\S)/g, "$1-").replace(/\s+/g, " ").trim().replace(/^.*\btesting\s+/i, "");
+  const fronts = [...Object.keys(S.settings.roles), ...S.settings.buildings].sort((a, c) => c.length - a.length);
+  for (let hit; (hit = fronts.find(p => n.toLowerCase().startsWith(p.toLowerCase() + " ")));) n = n.slice(hit.length + 1);
+  return n;
+}
+function tidyPeople() {
+  const people = S.settings.people, moved = {}, kept = new Map();
+  const tidyKey = k => keyOf(tidyName((people[k] || {}).full || k));
+  // entries already spelled properly go first, so their settings win
+  for (const key of Object.keys(people).sort((a, c) => (tidyKey(c) === c) - (tidyKey(a) === a))) {
+    const full = tidyName(people[key].full || key);
+    if (!full) continue;
+    const id = full.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    if (!kept.has(id)) kept.set(id, { key: keyOf(full), p: { full } });
+    const one = kept.get(id);
+    for (const [field, value] of Object.entries(people[key])) if (field !== "full" && value && !(Array.isArray(value) && !value.length) && !one.p[field]) one.p[field] = value;
+    moved[key] = one.key;
+  }
+  const to = k => moved[k] || k;
+  S.settings.people = Object.fromEntries([...kept.values()].map(one => { if (one.p.partner) one.p.partner = to(one.p.partner); if (one.p.partner === one.key) delete one.p.partner; return [one.key, one.p]; }));
+  // today and earlier days follow the same names
+  for (const day of new Set([S.day, ...Object.values(S.saved)])) {
+    (day.people || []).forEach(o => { o.key = to(o.key); o.full = tidyName(o.full); });
+    Object.values(day.plans || {}).forEach(times => Object.values(times).forEach(got => Object.keys(got).forEach(id => got[id] = to(got[id]))));
+    [day.away, day.removed].forEach(lists => Object.values(lists || {}).forEach(times => Object.keys(times).forEach(t => times[t] = [...new Set(times[t].map(to))])));
+  }
+}
+
+function parseSchedule(text, buildings, roles) {
+  if (text.includes("\u0001")) return parseBoxes(text.split("\u0001").map(b => b.replace(/\s+/g, " ").trim()).filter(Boolean), buildings, roles);
+  const lines = text.replace(/ /g, " ").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const roleNames = Object.keys(roles);
+  const found = { dow: "", date: "", people: [], open: [], unread: [], newBuildings: [] };
+  const timeRe = /(\d{1,2}(?::\d{2})?\s*[ap]m)\s*[-–—]?\s*(\d{1,2}(?::\d{2})?\s*[ap]m)/i;
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  let role = null, buf = [], last = null;
+  const drop = () => { if (buf.length && timeRe.test(buf.join(" "))) found.unread.push(buf.join(" ")); buf = []; };
+  for (const line of lines) {
+    const d = line.match(/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\s*[-–,]\s*([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(\d{4})/);
+    if (d && !found.date) { found.dow = d[1]; found.date = `${MONTHS.indexOf(d[2].slice(0, 3).toLowerCase()) + 1}/${+d[3]}/${d[4]}`; continue; }
+    const heading = roleNames.find(r => r.toLowerCase() === line.toLowerCase());
+    if (heading) { drop(); role = heading; last = null; continue; }
+    if (!role) continue;
+    const floorOnly = !buf.length && last && line.match(/^(\d+(?:st|nd|rd|th))\s+floor$/i);
+    if (floorOnly) { last.floor = floorOnly[1]; continue; }
+    buf.push(line);
+    const all = buf.join(" ");
+    const t = all.match(timeRe);
+    if (!t) { if (buf.length > 6) buf.shift(); continue; }
+    const name = all.slice(0, t.index).trim().replace(/(\S)-\s+(?=\S)/g, "$1-");   // a hyphenated name wrapped onto two lines
+    const rest = all.slice(t.index + t[0].length).trim();
+    let building = null, floor = "", m;
+    const known = buildings.concat(found.newBuildings).map(reEsc).join("|");
+    if (known && (m = rest.match(new RegExp(`(?:^|\\s)(${known})(?:\\s+(\\d+(?:st|nd|rd|th))\\s+floor)?$`, "i")))) {
+      building = buildings.concat(found.newBuildings).find(b => loose(b) === loose(m[1])) || m[1];
+      floor = m[2] || "";
+    } else if ((m = rest.match(/^(?:group|individual)\s+testing\s+(.+?\b(?:hall|tower|center|building|library|room|lab|campus))$/i))) {
+      building = m[1]; found.newBuildings.push(building);
+    } else if ((m = rest.match(/^(?:group|individual)\s+testing\s+(.+)$/i))) {
+      building = nearBuilding(m[1], buildings.concat(found.newBuildings)) || null;
+    }
+    if (!building) { if (buf.length > 8) drop(); continue; }
+    if (timeRe.test(rest)) { found.unread.push(all); buf = []; continue; }
+    const entry = { role, building, floor, start: toMin(t[1].replace(/\s/g, "")), end: toMin(t[2].replace(/\s/g, "")) };
+    buf = [];
+    if (!name) { found.open.push(entry); last = entry; continue; }
+    entry.full = name; entry.key = keyOf(name);
+    found.people.push(entry); last = entry;
+  }
+  drop();
+  return found;
+}
+
+function parseRoster(text, buildings, wantDate) {
+  const rows = text.split(/\r?\n/).map(l => l.split("\t").map(c => c.trim()));
+  let cols = null;
+  const hits = [];
+  for (const r of rows) {
+    const low = r.map(c => c.toLowerCase());
+    const g = low.findIndex(c => /(^|[_ ])grade$/.test(c));
+    const t = low.findIndex(c => /session.*time/.test(c));
+    if (g >= 0 && t >= 0) {                 // heading row (it repeats partway down)
+      cols = { g, t, loc: low.indexOf("location"), date: low.findIndex(c => /test.*date/.test(c)), type: low.findIndex(c => /test.*type/.test(c)), ex: low.findIndex(c => /examiner/.test(c)), pr: low.findIndex(c => /^proctor/.test(c)) };
+      continue;
+    }
+    if (!cols) continue;
+    const time = toMin(r[cols.t] || "");
+    let grade = (r[cols.g] || "").toUpperCase().replace(/^0+(?=\d)/, "");
+    if (time == null || !grade) continue;
+    const locText = cols.loc >= 0 ? r[cols.loc] || "" : "";
+    const building = buildings.find(b => loose(b) === loose(locText)) || buildings.find(b => loose(locText).includes(loose(b))) || locText || S.building;
+    const dm = (cols.date >= 0 ? r[cols.date] || "" : "").match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    hits.push({ time, grade, building, card: cols.ex >= 0 ? r[cols.ex] || "" : "", proctor: cols.pr >= 0 ? r[cols.pr] || "" : "", date: dm ? `${+dm[1]}/${+dm[2]}/${dm[3].length === 2 ? "20" + dm[3] : dm[3]}` : "", type: cols.type >= 0 ? (r[cols.type] || "").replace(/\s*test$/i, "") : "" });
+  }
+  if (!hits.length) return null;
+  const tally = {};
+  hits.forEach(h => tally[h.date] = (tally[h.date] || 0) + 1);
+  const date = tally[wantDate] ? wantDate : Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
+  const counts = {}; let type = "", total = 0;
+  for (const h of hits) {
+    if (h.date !== date) continue;
+    const c = ((counts[h.building] = counts[h.building] || {})[h.time] = counts[h.building][h.time] || {});
+    c[h.grade] = (c[h.grade] || 0) + 1; total++; type = type || h.type;
+  }
+  // Group by the staff card. Only staff names, colors, rooms and totals are kept.
+  const classes = {}, noCard = {};
+  const carded = new Set(hits.filter(h => h.date === date && h.card).map(h => h.building));
+  for (const h of hits) {
+    if (h.date !== date || !carded.has(h.building)) continue;
+    if (!h.card) { const n = (noCard[h.building] = noCard[h.building] || {}); n[h.time] = (n[h.time] || 0) + 1; continue; }
+    const [who = "", color = "", room = ""] = h.card.split("/").map(x => x.trim());
+    const list = ((classes[h.building] = classes[h.building] || {})[h.time] = classes[h.building][h.time] || []);
+    const key = [who, color, room].join("|").toLowerCase();
+    let c = list.find(x => x.key === key);
+    if (!c) list.push(c = { key, who, color, room, n: 0, proctors: [] });
+    c.n++;
+    h.proctor.split(/[\/,&]/).map(x => x.trim()).filter(Boolean).forEach(p => { if (!c.proctors.includes(p)) c.proctors.push(p); });
+  }
+  Object.values(classes).forEach(times => Object.values(times).forEach(list => list.sort((a, c) => a.room.localeCompare(c.room, undefined, { numeric: true }))));
+  return { date, type, counts, total, classes, noCard };
+}
+
+/* ---------- Reading .xlsx (a zip of XML files) and .csv, with no libraries ---------- */
+async function unzip(buf) {
+  const view = new DataView(buf), bytes = new Uint8Array(buf);
+  let end = buf.byteLength - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("This is not a valid .xlsx file (it may be password protected).");
+  const files = {};
+  let p = view.getUint32(end + 16, true);
+  for (let i = view.getUint16(end + 10, true); i > 0; i--) {
+    const method = view.getUint16(p + 10, true), size = view.getUint32(p + 20, true);
+    const nameLen = view.getUint16(p + 28, true), extra = view.getUint16(p + 30, true), comment = view.getUint16(p + 32, true);
+    const local = view.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    files[name] = { method, data: bytes.subarray(start, start + size) };
+    p += 46 + nameLen + extra + comment;
+  }
+  return async name => {
+    const f = files[name];
+    if (!f) return null;
+    const text = f.method === 0 ? new TextDecoder().decode(f.data)
+      : await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    return new DOMParser().parseFromString(text, "application/xml");
+  };
+}
+const tags = (node, name) => node ? Array.from(node.getElementsByTagNameNS("*", name)) : [];
+const pad = n => String(n).padStart(2, "0");
+
+function dateKind(id, code) {
+  if (id >= 14 && id <= 17) return "d";
+  if ((id >= 18 && id <= 21) || (id >= 45 && id <= 47)) return "t";
+  if (id === 22) return "dt";
+  if (!code) return "";
+  const c = code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, "").toLowerCase();
+  const d = /[dy]/.test(c), t = /[hs]/.test(c);
+  return d && t ? "dt" : d ? "d" : t ? "t" : "";
+}
+function fromSerial(v, kind, base1904) {
+  const serial = v + (base1904 && kind !== "t" ? 1462 : 0);
+  const d = new Date(Math.round((serial - 25569) * 1440) * 60000);
+  const date = `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()}`;
+  const time = `${d.getUTCHours() % 12 || 12}:${pad(d.getUTCMinutes())} ${d.getUTCHours() < 12 ? "AM" : "PM"}`;
+  return kind === "d" ? date : kind === "t" ? time : `${date} ${time}`;
+}
+
+async function readXlsx(buf) {
+  const read = await unzip(buf);
+  const book = await read("xl/workbook.xml"), rels = await read("xl/_rels/workbook.xml.rels");
+  if (!book || !rels) throw new Error("Could not find any sheets in this file.");
+  const targets = Object.fromEntries(tags(rels, "Relationship").map(r => [r.getAttribute("Id"), r.getAttribute("Target")]));
+  const base1904 = ["1", "true"].includes(tags(book, "workbookPr")[0]?.getAttribute("date1904"));
+  const strings = tags(await read("xl/sharedStrings.xml"), "si").map(si =>
+    tags(si, "t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join(""));
+  const styles = await read("xl/styles.xml");
+  const codes = Object.fromEntries(tags(styles, "numFmt").map(n => [n.getAttribute("numFmtId"), n.getAttribute("formatCode")]));
+  const kinds = tags(tags(styles, "cellXfs")[0], "xf").map(x => {
+    const id = Number(x.getAttribute("numFmtId"));
+    return dateKind(id, codes[id]);
+  });
+  const sheets = [];
+  for (const s of tags(book, "sheet")) {
+    if (s.getAttribute("state") && s.getAttribute("state") !== "visible") continue;
+    const rid = Array.from(s.attributes).find(a => a.localName === "id" && a.name !== "id")?.value;
+    const target = targets[rid];
+    if (!target) continue;
+    const xml = await read(target.startsWith("/") ? target.slice(1) : "xl/" + target);
+    const rows = tags(xml, "row").map(row => {
+      const out = [];
+      let next = 0;
+      for (const c of tags(row, "c")) {
+        const letters = (c.getAttribute("r") || "").replace(/\d/g, "");
+        const col = letters ? [...letters].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1 : next;
+        next = col + 1;
+        const type = c.getAttribute("t"), v = tags(c, "v")[0]?.textContent;
+        let value = "";
+        if (type === "inlineStr") value = tags(c, "t").map(t => t.textContent).join("");
+        else if (v === undefined) value = "";
+        else if (type === "s") value = strings[Number(v)] ?? "";
+        else if (type === "str" || type === "e" || type === "b") value = v;
+        else {
+          const kind = kinds[Number(c.getAttribute("s") || 0)];
+          value = kind ? fromSerial(Number(v), kind, base1904) : String(Number(v));
+        }
+        out[col] = value;
+      }
+      return Array.from(out, x => x ?? "");
+    });
+    sheets.push({ name: s.getAttribute("name"), rows });
+  }
+  return sheets;
+}
+
+function readCsv(text) {
+  text = text.replace(/^﻿/, "");
+  const delim = text.split("\n")[0].includes("\t") ? "\t" : ",";
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cell += ch;
+    } else if (ch === '"' && cell === "") quoted = true;
+    else if (ch === delim) { row.push(cell); cell = ""; }
+    else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (ch !== "\r") cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+// The roster as a downloaded file. A workbook can hold a tab per location, or the same students on
+// two tabs, so each location is taken once, from the tab that has the most of it.
+async function openRosterFile(file) {
+  toast("Reading the roster…");
+  let sheets;
+  try { sheets = /\.csv$/i.test(file.name) ? [{ rows: readCsv(await file.text()) }] : await readXlsx(await file.arrayBuffer()); }
+  catch (e) { toast("I couldn't read that file. Save the roster again as Excel (.xlsx) or CSV."); return; }
+  const want = S.day.date;
+  let found = sheets.map(x => parseRoster(x.rows.map(r => r.map(c => String(c).replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n"), S.settings.buildings, want)).filter(Boolean);
+  if (!found.length) { toast("I found no roster in that file. It needs the grade and session time columns."); return; }
+  if (found.some(r => r.date === want)) found = found.filter(r => r.date === want);
+  found.sort((a, c) => c.total - a.total);
+  const size = (r, b) => Object.values(r.counts[b] || {}).reduce((n, g) => n + Object.values(g).reduce((x, y) => x + y, 0), 0);
+  const all = { date: found[0].date, type: found[0].type, counts: {}, classes: {}, noCard: {}, total: 0 };
+  const same = found.filter(r => r.date === all.date);
+  new Set(same.flatMap(r => Object.keys(r.counts))).forEach(b => {
+    const best = same.slice().sort((a, c) => size(c, b) - size(a, b))[0];
+    all.counts[b] = best.counts[b]; all.total += size(best, b);
+    if (best.classes[b]) all.classes[b] = best.classes[b];
+    if (best.noCard[b]) all.noCard[b] = best.noCard[b];
+  });
+  useRoster(all);
+}
+function useRoster(roster) {
+  keepRoster(roster);
+  if (!roster.counts[S.building]) S.building = Object.keys(roster.counts).find(b => S.settings.buildings.includes(b)) || S.building;
+  S.day.typed = {}; rebase(); save(); tab = "today"; render();
+  toast(`Counted ${roster.total} students for ${Object.keys(roster.counts).join(", ")}. No names were saved.`);
+}
+function keepRoster(roster) {
+  const old = S.rosters[roster.date], seen = (r, b) => JSON.stringify([r && r.counts[b], r && (r.classes || {})[b]]);
+  const changed = Object.keys(roster.counts).filter(b => seen(old, b) !== seen(roster, b));
+  if (old) {
+    old.classes = old.classes || {}; old.noCard = old.noCard || {};
+    Object.keys(roster.counts).forEach(b => { delete old.classes[b]; delete old.noCard[b]; });
+    Object.assign(old.counts, roster.counts); Object.assign(old.classes, roster.classes); Object.assign(old.noCard, roster.noCard); old.type = roster.type || old.type;
+  }
+  else S.rosters[roster.date] = roster;
+  S.lastRoster = roster.date;
+  if (roster.date === S.day.date) changed.forEach(b => { delete S.day.headers[b]; refresh(b); });
+}
+
+function handlePaste(text, from) {
+  const st = S.settings;
+  if (/^\s*https?:\/\/docs\.google\.com\/\S+\s*$/i.test(text)) { toast("That is the roster's link. Copy the whole roster instead: open it, click the box above row 1, press Ctrl+C."); return; }
+  const roster = /\t/.test(text) && parseRoster(text, st.buildings, S.day.date);
+  if (roster) { useRoster(roster); return; }
+  const f = parseSchedule(text, st.buildings, st.roles);
+  if (!f.people.length) { if (from === "pdf") render();   // shows the details button
+    toast(from === "pdf" ? (lastRead && /not a PDF/.test(lastRead.error || "") ? "That file isn't a PDF." : lastRead && /cannot open/.test(lastRead.error || "") ? "This browser can't open PDFs here. Use Microsoft Edge or Chrome." : lastRead && lastRead.lines === 0 ? "I got no text out of that PDF. It may be a picture of the page. Copy the schedule text and paste it in the box instead." : "I couldn't find shifts in that PDF. Try \"Copy details\" below, or paste the schedule text instead.") : "I couldn't read that. Copy the whole schedule page (Ctrl+A, Ctrl+C), or the whole roster, and paste again."); return; }
+  const before = f.date === S.day.date ? S.day : S.saved[f.date];
+  if (before && Object.keys(before.edited).length && !confirm("Read the schedule again? Your hand changes for this day will be replaced.")) return;
+  f.newBuildings.forEach(b => { if (!st.buildings.includes(b)) st.buildings.push(b); });
+  const newRoles = (f.newRoles || []).filter(r => !st.roles[r]);
+  newRoles.forEach(r => { st.roles[r] = /examiner/i.test(r) ? "examiner" : /proctor/i.test(r) ? "proctor" : "off"; });
+  keepDay();
+  S.day = Object.assign(emptyDay(), { date: f.date, dow: f.dow, people: f.people, open: f.open, unread: f.unread, seed: (before ? before.seed : 0) + 1, rooms: (before && before.rooms) || {} });
+  keepDay();
+  f.people.forEach(p => { st.people[p.key] = Object.assign({ full: p.full }, st.people[p.key]); });
+  tidyPeople();
+  S.time = "all";
+  if (!here(S.building).length) { const b = st.buildings.find(x => here(x).length); if (b) S.building = b; }
+  rebase();
+  save(); tab = "today"; render();
+  toast(`Read ${new Set(f.people.map(p => p.key)).size} people for ${f.dow} ${f.date}.` + (f.newBuildings.length ? ` New location: ${f.newBuildings.join(", ")}.` : "") + (newRoles.length ? ` New position: ${newRoles.join(", ")} (see Colors & setup).` : ""));
+}
+
+/* ---------- reading a PDF of the schedule (saved with "Print > Save as PDF") ---------- */
+async function pdfText(buffer, info = {}) {
+  const bytes = new Uint8Array(buffer);
+  let raw = "";
+  for (let i = 0; i < bytes.length; i += 32768) raw += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+  if (!raw.startsWith("%PDF")) throw new Error("not a PDF");
+  info.producer = ((raw.match(/\/Producer\s*\(([^)]{0,80})\)/) || [])[1] || "").replace(/\\/g, "");
+  info.tagged = /\/StructTreeRoot/.test(raw);
+
+  const objects = {};
+  const objRe = /(\d+)\s+0\s+obj\b/g;
+  let m;
+  while ((m = objRe.exec(raw))) {
+    const start = objRe.lastIndex;
+    let end = raw.indexOf("endobj", start), dict = raw.slice(start, end), stream = null;
+    const at = dict.search(/>>\s*stream\r?\n/);
+    if (at >= 0) {
+      dict = dict.slice(0, at + 2);
+      const from = raw.indexOf("\n", raw.indexOf("stream", start + at + 2)) + 1;
+      const len = dict.match(/\/Length\s+(\d+)(?!\s+0\s+R)/);
+      const to = len ? from + +len[1] : raw.indexOf("endstream", from);
+      stream = [from, to];
+      end = raw.indexOf("endobj", to);
+    }
+    objects[m[1]] = { dict, stream };
+    objRe.lastIndex = end + 6;
+  }
+  const unpack = async id => {
+    const o = objects[id];
+    if (!o || !o.stream) return "";
+    const data = bytes.subarray(o.stream[0], o.stream[1]);
+    if (!/FlateDecode/.test(o.dict)) return raw.slice(o.stream[0], o.stream[1]);
+    const out = new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate")));
+    return new TextDecoder("latin1").decode(await out.arrayBuffer());
+  };
+  // Some programs pack their objects inside compressed streams.
+  for (const [id, o] of Object.entries(objects)) {
+    if (!o.stream || !/\/Type\s*\/ObjStm/.test(o.dict)) continue;
+    const n = +(o.dict.match(/\/N\s+(\d+)/) || [])[1], first = +(o.dict.match(/\/First\s+(\d+)/) || [])[1];
+    if (!n || !first) continue;
+    const body = await unpack(id), heads = body.slice(0, first).match(/\d+/g) || [];
+    for (let i = 0; i < n; i++) {
+      const at = +heads[2 * i + 1], to = i + 1 < n ? +heads[2 * i + 3] : body.length - first;
+      if (!objects[heads[2 * i]]) objects[heads[2 * i]] = { dict: body.slice(first + at, first + to), stream: null };
+    }
+    info.packed = true;
+  }
+
+  // Which letters each font's codes stand for.
+  const utf16 = hex => (hex.match(/.{4}/g) || [hex]).map(h => String.fromCharCode(parseInt(h, 16))).join("");
+  const maps = {};
+  const fontMap = async id => {
+    if (maps[id]) return maps[id];
+    const map = { width: 2, chars: {} }, ref = objects[id] && objects[id].dict.match(/\/ToUnicode\s+(\d+)\s+0\s+R/);
+    map.simple = !ref; if (!ref) info.noMap = (info.noMap || 0) + 1;
+    if (ref) {
+      const cmap = await unpack(ref[1]);
+      for (const block of cmap.match(/beginbfchar[\s\S]*?endbfchar/g) || [])
+        for (const [, from, to] of block.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>/gi)) { map.width = from.length; map.chars[parseInt(from, 16)] = utf16(to); }
+      for (const block of cmap.match(/beginbfrange[\s\S]*?endbfrange/g) || [])
+        for (const [, lo, hi, to, list] of block.matchAll(/<([0-9a-f]+)>\s*<([0-9a-f]+)>\s*(?:<([0-9a-f]+)>|\[([^\]]*)\])/gi)) {
+          map.width = lo.length;
+          const items = list ? list.match(/[0-9a-f]+/gi) : null;
+          for (let c = parseInt(lo, 16), i = 0; c <= parseInt(hi, 16); c++, i++)
+            map.chars[c] = items ? utf16(items[i] || "") : String.fromCharCode(parseInt(to, 16) + i);
+        }
+    }
+    return maps[id] = map;
+  };
+
+  // Pages, in order.
+  const pages = [];
+  const walk = id => {
+    const d = objects[id] && objects[id].dict;
+    if (!d) return;
+    const kids = d.match(/\/Kids\s*\[([^\]]*)\]/);
+    if (kids) for (const [, k] of kids[1].matchAll(/(\d+)\s+0\s+R/g)) walk(k);
+    else pages.push(id);
+  };
+  const catalog = Object.values(objects).find(o => /\/Type\s*\/Catalog\b/.test(o.dict));
+  const root = catalog && catalog.dict.match(/\/Pages\s+(\d+)\s+0\s+R/);
+  if (root) walk(root[1]);
+
+  const lines = [], marked = {};   // marked: "page:number" -> the text drawn there
+  for (const id of pages) {
+    let page = objects[id].dict;
+    for (let up = page, hops = 0; hops < 6 && !/\/Resources/.test(up); hops++) {   // fonts may be kept on a parent
+      const parent = up.match(/\/Parent\s+(\d+)\s+0\s+R/);
+      if (!parent || !objects[parent[1]]) break;
+      up = objects[parent[1]].dict;
+      if (/\/Resources/.test(up)) page += up;
+    }
+    const res = page.match(/\/Resources\s+(\d+)\s+0\s+R/);
+    if (res) page += objects[res[1]].dict;
+    const fonts = {};
+    const fontDict = page.match(/\/Font\s*<<([^>]*)>>/) ;
+    const fontRef = page.match(/\/Font\s+(\d+)\s+0\s+R/);
+    for (const [, name, obj] of ((fontDict && fontDict[1]) || (fontRef && objects[fontRef[1]].dict) || "").matchAll(/\/([^\s\/]+)\s+(\d+)\s+0\s+R/g)) fonts[name] = await fontMap(obj);
+    const contents = page.match(/\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/);
+    let code = "";
+    if (contents) for (const [, c] of contents[1].matchAll(/(\d+)\s+0\s+R/g)) code += await unpack(c) + "\n";
+
+    const tokens = code.match(/<<|>>|<[0-9a-fA-F\s]*>|\((?:\\.|[^\\)])*\)|\[|\]|\/[^\s\/\[\]<>()]*|[^\s\/\[\]<>()]+/g) || [];
+    let stack = [], font = null, x = 0, y = 0, text = "", lineY = null;
+    const marks = [], current = () => { for (let i = marks.length - 1; i >= 0; i--) if (marks[i] !== null) return marks[i]; return null; };
+    const flush = () => { const t = text.replace(/\s+/g, " ").trim(); if (t) { lines.push(t); const at = current(); if (at !== null) (marked[id + ":" + at] = marked[id + ":" + at] || []).push(t); } text = ""; lineY = null; };
+    const show = token => {
+      if (!font) return;
+      if (lineY !== null && Math.abs(y - lineY) > 2) flush();
+      lineY = y;
+      let codes = [];
+      if (token[0] === "<") { const h = token.slice(1, -1).replace(/\s/g, ""); for (let i = 0; i < h.length; i += font.width) codes.push(parseInt(h.substr(i, font.width), 16)); }
+      else { const s = token.slice(1, -1).replace(/\\([()\\])/g, "$1"); for (let i = 0; i < s.length; i += font.width / 2) codes.push(font.width === 4 ? s.charCodeAt(i) * 256 + s.charCodeAt(i + 1) : s.charCodeAt(i)); }
+      text += codes.map(c => font.chars[c] || (font.simple && c > 31 && c < 256 ? String.fromCharCode(c) : "")).join("");
+    };
+    let a = 1, b = 0, c = 0, d = 1;
+    for (const tk of tokens) {
+      if (/^[-+.\d]/.test(tk) || tk[0] === "<" || tk[0] === "(" || tk[0] === "/" || tk === ">>" || tk === "[" || tk === "]") { stack.push(tk); continue; }
+      const n = i => +stack[stack.length - i];
+      if (tk === "BT") { x = 0; y = 0; a = 1; b = 0; c = 0; d = 1; }
+      else if (tk === "ET") flush();
+      else if (tk === "BDC" || tk === "BMC") { const i = stack.indexOf("/MCID"), mark = i >= 0 ? +stack[i + 1] : null; if (mark !== null) flush(); marks.push(mark); }
+      else if (tk === "EMC") { if (marks[marks.length - 1] !== null) flush(); marks.pop(); }
+      else if (tk === "Tf") font = fonts[String(stack[stack.length - 2]).slice(1)] || null;
+      else if (tk === "Tm") { a = n(6); b = n(5); c = n(4); d = n(3); x = n(2); y = n(1); }
+      else if (tk === "Td" || tk === "TD") { x += n(2) * a + n(1) * c; y += n(2) * b + n(1) * d; }
+      else if (tk === "T*") y += 1000;
+      else if (tk === "Tj" || tk === "'" || tk === '"') show(stack[stack.length - 1]);
+      else if (tk === "TJ") stack.slice(stack.lastIndexOf("[") + 1, -1).forEach(s => { if (s[0] === "<" || s[0] === "(") show(s); });
+      stack = [];
+    }
+    flush();
+  }
+
+  // One group of lines for each table box, even when a box is cut across two pages.
+  const boxes = [], tree = catalog && catalog.dict.match(/\/StructTreeRoot\s+(\d+)\s+0\s+R/), seen = new Set();
+  const visit = (id, page, box) => {
+    const d = objects[id] && objects[id].dict;
+    if (!d || seen.has(id)) return;
+    seen.add(id);
+    const at = d.search(/\/K[\s\[<\d]/);
+    if (at < 0) return;
+    const own = d.slice(0, at).match(/\/Pg\s+(\d+)\s+0\s+R/);
+    if (own) page = own[1];
+    if (!box && /\/S\s*\/(TD|TH)\b/.test(d)) boxes.push(box = []);
+    const rest = d.slice(at + 2).trim();
+    const value = rest[0] === "[" ? rest.slice(1, rest.indexOf("]")) : rest.startsWith("<<") ? rest.slice(0, rest.indexOf(">>") + 2) : (rest.match(/^\d+(\s+0\s+R)?/) || [""])[0];
+    for (const [token, ref] of value.matchAll(/<<[^>]*>>|(\d+)\s+0\s+R|\d+/g)) {
+      if (ref) { visit(ref, page, box); continue; }
+      const pg = token.match(/\/Pg\s+(\d+)/), mc = token[0] === "<" ? token.match(/\/MCID\s+(\d+)/) : [token, token];
+      const found = mc && marked[(pg ? pg[1] : page) + ":" + mc[1]];
+      if (found) { if (box) box.push(...found); else boxes.push(found.slice()); }
+    }
+  };
+  if (tree) visit(tree[1], null, null);
+  const groups = boxes.filter(g => g.length).map(g => g.join("\n"));
+  const boxed = groups.some(g => /[ap]m\s*[-–]\s*\d/i.test(g));
+  Object.assign(info, { pages: pages.length, lines: lines.length, timeLines: lines.filter(l => /[ap]m\s*[-–]?\s*\d/i.test(l)).length, boxes: groups.length, mode: boxed ? "by table box" : "line by line" });
+  return boxed ? groups.join("\n\u0001\n") : lines.join("\n");
+}
+
+let lastRead = null;   // what the last PDF looked like, for the report below
+const hideNames = text => {
+  const keep = new Set([...Object.keys(S.settings.roles), ...S.settings.buildings].join(" ").toLowerCase().replace(/[^a-z ]/g, "").split(/\s+/).concat("group individual testing floor sunday monday tuesday wednesday thursday friday saturday jan feb mar apr may jun jul aug sep oct nov dec time".split(" ")));
+  return text.replace(/[A-Za-z][A-Za-z'’().-]*/g, w => keep.has(w.toLowerCase().replace(/[^a-z]/g, "")) || /^[ap]m$/i.test(w) ? w : w.replace(/[a-z]/g, "x").replace(/[A-Z]/g, "X"));
+};
+function copyReport() {
+  const r = lastRead || {}, people = new Set(S.day.people.map(p => p.key)).size;
+  const text = [
+    "Daily Assignment Sheet: details (names hidden)",
+    "Browser: " + navigator.userAgent,
+    "File: " + (r.name || "(pasted text)") + (r.size ? ", " + Math.round(r.size / 1024) + " KB" : ""),
+    r.producer !== undefined ? "Made by: " + (r.producer || "unknown") + "; page structure: " + (r.tagged ? "yes" : "no") + "; packed objects: " + (r.packed ? "yes" : "no") + "; fonts without letters table: " + (r.noMap || 0) : "",
+    r.pages !== undefined ? "Pages: " + r.pages + "; text lines: " + r.lines + "; lines with times: " + r.timeLines + "; table boxes: " + r.boxes + "; reading: " + r.mode : "",
+    r.error ? "Problem: " + r.error : "",
+    "Result: " + people + " people, " + S.day.people.length + " shifts, " + (S.day.unread || []).length + " lines not understood; date " + (S.day.date || "none"),
+    "Not understood: " + hideNames((S.day.unread || []).slice(0, 12).join(" | ")),
+    "--- text the app saw ---",
+    hideNames(r.text || "").replace(/\u0001/g, "=====").split("\n").slice(0, 160).join("\n")
+  ].filter(Boolean).join("\n");
+  const box = document.createElement("textarea");
+  box.value = text; document.body.append(box); box.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  box.remove();
+  toast(ok ? "Copied. Paste it into a message (Ctrl+V). Names are hidden." : "I couldn't copy it.");
+}
+
+async function openFile(file) {
+  if (!file) return;
+  if (/\.(xlsx|xlsm|csv)$/i.test(file.name)) return openRosterFile(file);
+  if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") { toast("Choose the schedule PDF, or the roster as an Excel or CSV file."); return; }
+  toast("Reading the PDF…");
+  let text = "";
+  const info = { name: file.name, size: file.size };
+  try {
+    if (typeof DecompressionStream === "undefined") throw new Error("this browser cannot open PDFs");
+    text = await pdfText(await file.arrayBuffer(), info);
+  } catch (e) { info.error = e.message || String(e); }
+  info.text = text; lastRead = info;
+  handlePaste(text, "pdf");
+}
+
+/* ---------- who is here, which classes, who goes where ---------- */
+const roleOf = p => (S.settings.people[p.key] || {}).role || (p.added ? p.role : S.settings.roles[p.role] || "off");
+const here = b => S.day.people.filter(p => p.building === b && roleOf(p) !== "off");
+const removed = (b, time) => ((S.day.removed || {})[b] || {})[time] || [];   // deleted from today by hand
+const onShift = (b, key, time) => key.startsWith("roster:") ? { key, role: "examiner", added: true } : !removed(b, time).includes(key) && here(b).find(p => p.key === key && p.start <= time && time < p.end);
+const rosterNow = () => S.rosters[S.day.date || S.lastRoster] || S.rosters[""] || null;
+const usualRooms = b => S.settings.rooms[b] || [];
+const dayRooms = b => (S.day.rooms || {})[b] || usualRooms(b);
+const roomsFor = b => dayRooms(b).filter(r => !r.off);
+const countsFor = (b, time) => ((S.day.headers[b] || {})[time]) || (rosterNow() && rosterNow().counts[b] && rosterNow().counts[b][time]) || null;
+
+// Sessions and columns taken off the sheet by hand. They can be brought back.
+const goneAt = b => (S.day.gone || {})[b] || {};
+function sessionTimes(b) {
+  const r = rosterNow(), fromRoster = r && r.counts[b] ? Object.keys(r.counts[b]).map(Number) : [];
+  return (fromRoster.length ? fromRoster : S.settings.times.map(toMin).filter(t => t != null)).sort((a, c) => a - c).filter(t => !(goneAt(b).sessions || []).includes(t));
+}
+
+// The rooms for one grade: as few as will hold it; between equal choices, those nearer the top of the list.
+function pickRooms(free, count) {
+  let best = null;
+  const n = Math.min(free.length, 16);
+  for (let mask = 1; mask < 1 << n; mask++) {
+    const set = free.filter((r, i) => i < n && mask & (1 << i));
+    const score = [Math.max(0, count - set.reduce((t, r) => t + (+r.seats || 0), 0)), set.length, set.reduce((t, r) => t + free.indexOf(r), 0)];
+    if (!best || score.map((v, i) => v - best.score[i]).find(v => v) < 0) best = { set, score };
+  }
+  return best ? best.set : [];
+}
+// Share students evenly, never past a room's size unless every room is full.
+function spread(rooms, count) {
+  const share = rooms.map(() => 0);
+  for (let n = 0; n < count && rooms.length; n++) {
+    let pick = -1;
+    rooms.forEach((c, i) => { if (share[i] < (+c.seats || 0) && (pick < 0 || share[i] < share[pick])) pick = i; });
+    if (pick < 0) pick = share.indexOf(Math.min(...share));
+    share[pick]++;
+  }
+  return share;
+}
+const outAt = (b, t) => (((S.day.out || {})[b] || {})[t]) || [];   // examiners sent out with the cross
+const absent = (b, time) => (S.day.away[b] || {})[time] || [];
+const examinersAt = (b, time) => new Set(here(b).filter(p => roleOf(p) === "examiner" && p.start <= time && time < p.end && (!p.helper || p.standIn) && (!absent(b, time).includes(p.key) || outAt(b, time).some(e => e.key === p.key)) && !removed(b, time).includes(p.key)).map(p => p.key)).size;
+// Each room has its own examiner, so spare examiners open more rooms for the most crowded grades.
+// A grade already sharing one big room in color groups stays there.
+function openRooms(wanted, free, spare) {
+  const least = Math.max(1, +S.settings.minClass || 1);
+  while (spare > 0 && free.length) {
+    const open = wanted.filter(w => w.grade && !w.set.some(r => +r.batch < +r.seats && w.count > +r.batch) && w.count / (w.set.length + 1) >= least);
+    if (!open.length) return;
+    open.sort((a, c) => c.count / c.set.length - a.count / a.set.length)[0].set.push(free.shift());
+    spare--;
+  }
+}
+// The next color card nobody else in the session has.
+function nextColor(from, taken) {
+  const names = S.settings.colors.map(c => c[0]), at = names.indexOf(from);
+  for (let i = 1; i <= names.length; i++) { const c = names[(at + i) % names.length]; if (!taken.has(c)) { taken.add(c); return c; } }
+  return from;
+}
+// One session: a column for each grade, with its own rooms and color groups.
+// Room numbers swapped by hand. Only the number moves: names, colors and students stay on their rows.
+// One group of students is one color, on both its examiner row and its proctor row.
+const groupId = (column, c, i) => `${column.col}:${c.pid || i}`;
+const groupsAt = (b, time) => layout(b, time).columns.flatMap(o => o.used.map((c, i) => ({ id: groupId(o, c, i), color: c.color })));
+const cleanRoom = v => String(v || "").trim();
+const extraAt = (b, time) => (((S.day.extra || {})[b] || {})[time]) || [];
+// Rows dragged onto the sheet by hand: a new room, or another color group in a column's room.
+function addedRows(b, time, lay) {
+  const grown = new Set();
+  extraAt(b, time).forEach(x => {
+    const o = lay.columns.find(o => o.key === x.col);
+    if (!o) return;
+    // a color group sits in its column's room, even if the app has since given that column other rooms
+    const host = x.own ? null : o.used.find(c => cleanRoom(c.room) === x.room) || o.used[o.used.length - 1];
+    o.used.push({ key: host ? roomKey(host, o.used.indexOf(host)) : x.id, room: host ? host.room : x.room, pid: x.id, proctors: x.proctors, color: x.color, seats: "", added: x.id });
+    grown.add(o);
+  });
+  // Share the grade's students over the rooms again, then over the color groups inside each room.
+  if (!lay.card) grown.forEach(o => {
+    if (!o.count) return;
+    const keys = o.used.map((c, i) => roomKey(c, i)), rooms = [...new Set(keys)];
+    const share = spread(rooms.map(k => ({ seats: +(dayRooms(b).find(r => cleanRoom(r.room) === cleanRoom(o.used[keys.indexOf(k)].room)) || {}).seats || 999 })), o.count);
+    rooms.forEach((k, n) => o.used.filter((c, i) => keys[i] === k).forEach((c, at, mine) => c.seats = Math.floor(share[n] / mine.length) + (at < share[n] % mine.length ? 1 : 0)));
+  });
+}
+function addRow(time, col, what) {
+  const b = S.building, lay = layout(b, time), o = lay.columns.find(c => c.key === col);
+  if (!o) return;
+  const groups = lay.columns.flatMap(c => c.used), taken = new Set(groups.map(c => c.color));
+  let x;
+  if (what.room) {
+    if (groups.some(c => cleanRoom(c.room) === what.room)) return toast("Room " + what.room + " is already in use at " + shortTime(time) + ".");
+    const r = dayRooms(b).find(r => cleanRoom(r.room) === what.room) || {};
+    const color = r.color && !taken.has(r.color) ? r.color : nextColor(r.color || S.settings.colors[0][0], taken);
+    x = { col, own: true, room: what.room, from: what.room, color, proctors: +r.proctors || 2 };
+  } else {
+    if (taken.has(what.color)) return toast(what.color + " is already in use at " + shortTime(time) + ".");
+    const host = o.used[o.used.length - 1];
+    x = { col, own: false, room: cleanRoom(host && host.room), color: what.color, proctors: host ? +host.proctors || 0 : 2 };
+  }
+  x.id = "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const all = (S.day.extra = S.day.extra || {}), mine = all[b] = all[b] || {};
+  (mine[time] = mine[time] || []).push(x);
+  delete (S.day.done || {})[b]; selected = null;
+}
+function deleteRow(time, id) {
+  const b = S.building, lay = layout(b, time), column = lay.columns.find(o => o.used.some(c => c.added === id));
+  if (!column) return;
+  const at = column.used.findIndex(c => c.added === id), row = column.used[at], key = roomKey(row, at);
+  const shared = column.used.some((c, i) => i !== at && roomKey(c, i) === key);
+  const got = (S.day.plans[b] || {})[time] || {};
+  Object.keys(got).filter(i => boxOf(i) === column.col + ":P:" + id || (!shared && boxOf(i) === column.col + ":E:" + key)).forEach(i => delete got[i]);   // those people go back to Extra
+  S.day.extra[b][time] = S.day.extra[b][time].filter(x => x.id !== id);
+  delete (S.day.done || {})[b]; selected = null;
+}
+// Put a room card on a row (that row takes the number) or on an empty row (adds the room).
+function placeRoom(el, room) {
+  const row = el.closest("td[data-group]"), blank = el.closest("td[data-blank], th[data-head]");
+  if (row) {
+    const time = +row.dataset.time, hit = layout(S.building, time).columns.flatMap(o => o.used.map((c, i) => ({ id: groupId(o, c, i), room: cleanRoom(c.room) }))).find(g => g.id === row.dataset.group);
+    if (hit && hit.room && hit.room !== room) {
+      const shared = layout(S.building, time).columns.some(o => o.used.some((c, i) => groupId(o, c, i) === hit.id) && o.used.filter(c => cleanRoom(c.room) === hit.room).length > 1);
+      if (shared) moveRow(hit.id, room, time); else renameRoom(hit.room, room, time);
+      return;
+    }
+    if (hit && !hit.room) toast("Drop the room on an empty row of the table.");
+  } else if (blank) { addRow(+blank.dataset.time, blank.dataset.col, { room }); save(); }
+  render();
+}
+function layout(b, time) {
+  const lay = baseLayout(b, time), map = ((S.day.swaps || {})[b] || {})[time];
+  if (map) lay.columns.forEach(o => o.used.forEach(c => { const to = map[String(c.room || "").trim()]; if (to) { c.room = to; c.swapped = true; } }));
+  const seen = {};
+  lay.columns.forEach(o => { o.key = o.grade + "#" + (seen[o.grade] = (seen[o.grade] || 0) + 1); });   // names a column so it can be deleted and brought back
+  const split = ((S.day.split || {})[b] || {})[time];
+  if (split) lay.columns.forEach(o => o.used.forEach((c, i) => {
+    const to = split[groupId(o, c, i)];
+    if (!to || lay.columns.some(p => p !== o && p.used.some(d => cleanRoom(d.room) === to))) return;   // that room is taken by another grade now
+    const mate = o.used.find(d => d !== c && cleanRoom(d.room) === to);
+    c.key = mate ? roomKey(mate, o.used.indexOf(mate)) : to; c.room = to;
+  }));
+  addedRows(b, time, lay);
+  const shut = outAt(b, time).filter(e => e.shut).map(e => e.box);
+  if (shut.length) lay.columns.forEach(o => {
+    const boxAt = (c, i) => o.col + ":E:" + roomKey(c, i);
+    const gone = o.used.filter((c, i) => shut.includes(boxAt(c, i))), stay = o.used.filter((c, i) => !shut.includes(boxAt(c, i)));
+    if (!gone.length || !stay.length) return;                       // nobody else in this grade: the room stays, with no examiner
+    const key = c => roomKey(c, o.used.indexOf(c)), rooms = [...new Set(stay.map(key))], rows = rooms.map(k => stay.filter(c => key(c) === k));
+    const cap = rows.map(r => +(dayRooms(b).find(x => cleanRoom(x.room) === cleanRoom(r[0].room)) || {}).seats || 999);
+    if (o.holds !== undefined) o.holds = cap.reduce((t, n) => t + (n === 999 ? 0 : n), 0);
+    const students = gone.reduce((n, c) => n + (+c.seats || 0), 0);
+    if (students && stay.every(c => c.seats !== "")) {
+      const now = rows.map(r => r.reduce((n, c) => n + (+c.seats || 0), 0)), add = rows.map(() => 0), at = i => now[i] + add[i];
+      for (let n = 0; n < students; n++) {                        // each student goes to the room with the fewest, unless it is full
+        let pick = -1;
+        rows.forEach((r, i) => { if (at(i) < cap[i] && (pick < 0 || at(i) < at(pick))) pick = i; });
+        if (pick < 0) rows.forEach((r, i) => { if (pick < 0 || at(i) < at(pick)) pick = i; });
+        add[pick]++;
+      }
+      rows.forEach((r, i) => { r.forEach((c, k) => { c.seats = (+c.seats || 0) + Math.floor(add[i] / r.length) + (k < add[i] % r.length ? 1 : 0); }); if (add[i]) r.forEach(c => { c.swapped = true; }); });
+    }
+    o.used = stay; if (o.classes) o.classes = stay;
+  });
+  const paint = ((S.day.paint || {})[b] || {})[time];
+  if (paint) lay.columns.forEach(o => o.used.forEach((c, i) => { const to = paint[groupId(o, c, i)]; if (to) c.color = to; }));
+  const typed = ((S.day.typed || {})[b] || {})[time];
+  if (typed) lay.columns.forEach(o => o.used.forEach((c, i) => {
+    const n = typed[o.key + "|" + groupId(o, c, i)];
+    if (n === undefined) return;
+    o.count = (+o.count || 0) + n - (+c.seats || 0); c.seats = n;
+  }));
+  const cut = (goneAt(b).columns || {})[time] || [];
+  if (cut.length) lay.columns = lay.columns.filter(o => !cut.includes(o.key));
+  return lay;
+}
+function baseLayout(b, time) {
+  const r = rosterNow(), counts = countsFor(b, time);
+  const card = r && r.classes && r.classes[b] && r.classes[b][time];
+  if (card) return cardLayout(b, time, card, counts);
+  if (!dayRooms(b).some(x => !x.hand)) return draftLayout(b, time, counts);
+  const moved = ((S.day.swaps || {})[b] || {})[time] || {};
+  const placed = new Set(extraAt(b, time).filter(x => x.own && !moved[x.from]).map(x => x.from));
+  const rooms = roomsFor(b).filter(x => +x.seats > 0 && !x.hand && !placed.has(cleanRoom(x.room)));
+  const grades = counts ? Object.keys(counts).filter(g => gradeRank(g) < 99 && counts[g] > 0).sort((a, c) => counts[c] - counts[a] || gradeRank(a) - gradeRank(c)) : [];
+  let free = rooms.slice();
+  const leftover = [], wanted = [];
+  for (const grade of grades) {
+    const set = pickRooms(free, counts[grade]);
+    if (!set.length) { leftover.push(`${counts[grade]} students in ${gradeLabel(grade)}`); continue; }
+    free = free.filter(x => !set.includes(x));
+    wanted.push({ grade, count: counts[grade], set });
+  }
+  openRooms(wanted, free, examinersAt(b, time) - wanted.reduce((n, w) => n + w.set.length, 0));
+  wanted.forEach(w => w.set.sort((a, c) => rooms.indexOf(a) - rooms.indexOf(c)));
+  if (!grades.length && rooms.length) wanted.push({ grade: "", count: null, set: rooms.slice(0, Math.max(1, examinersAt(b, time))) });
+  wanted.sort((a, c) => gradeRank(a.grade) - gradeRank(c.grade));
+  const taken = new Set(wanted.flatMap(w => w.set.map(x => x.color)));
+  const columns = wanted.map(w => {
+    const share = w.count ? spread(w.set, w.count) : null, used = [];
+    w.set.forEach((room, i) => {
+      const n = share ? share[i] : null, size = Math.max(1, +room.batch || +room.seats);
+      const groups = Math.max(1, Math.ceil((n === null ? +room.seats : n) / size)), key = String(room.room || "").trim() || "r" + rooms.indexOf(room);
+      for (let k = 0; k < groups; k++) used.push({ key, room: room.room, pid: key + "#" + k, proctors: +room.proctors || 0,
+        color: k ? nextColor(room.color, taken) : room.color,
+        seats: n === null ? "" : Math.floor(n / groups) + (k < n % groups ? 1 : 0) });
+    });
+    return { col: "G", grade: w.grade, count: w.count, holds: w.set.reduce((t, x) => t + (+x.seats || 0), 0), classes: used, used };
+  });
+  return { time, columns, leftover, other: otherGrades(counts) };
+}
+const otherGrades = counts => counts ? Object.keys(counts).filter(g => gradeRank(g) === 99).map(g => `${counts[g]} marked "${g}"`) : [];
+
+const colorNamed = text => (S.settings.colors.find(c => c[0].toLowerCase() === String(text).toLowerCase()) || [""])[0];
+const fromCard = b => { const r = rosterNow(); return !!(r && r.classes && r.classes[b]); };
+
+// The roster already says who examines which group, so follow it.
+function cardLayout(b, time, card, counts) {
+  const hasProctors = here(b).some(p => roleOf(p) === "proctor" && p.start <= time && time < p.end);
+  const classes = card.map(x => ({ key: "card:" + x.key, who: x.who, room: x.room, seats: x.n, color: colorNamed(x.color), colorText: x.color,
+    proctorNames: x.proctors, proctors: x.proctors.length || (hasProctors ? 1 : 0) }));
+  const r = rosterNow(), missing = ((r.noCard || {})[b] || {})[time] || 0;
+  const count = classes.reduce((n, c) => n + c.seats, 0) + missing;
+  return { time, columns: [{ col: 0, grade: "", count, classes, used: classes }], leftover: [], other: otherGrades(counts), card: true, missing };
+}
+// Match a short name on the roster ("Vus") to someone on the schedule ("Vuslat Algul").
+function matchStaff(b, name) {
+  const n = name.trim().toLowerCase(), staff = here(b);
+  const hit = staff.find(p => shortName(p.key).toLowerCase() === n) || staff.find(p => p.key === n) || staff.find(p => p.key.startsWith(n));
+  return hit ? hit.key : "roster:" + name.trim();
+}
+
+// No rooms set up: one column per grade, split into classes of the chosen size.
+function draftLayout(b, time, counts) {
+  const size = Math.max(1, +S.settings.perClass || 25), proctors = Math.max(0, +S.settings.perClassProctors || 0), palette = S.settings.colors;
+  const grades = counts ? Object.keys(counts).filter(g => gradeRank(g) < 99).sort((a, c) => gradeRank(a) - gradeRank(c)) : [];
+  const list = grades.length ? grades.map((g, i) => ({ col: i, grade: g, count: counts[g] })) : [{ col: 0, grade: "", count: null }];
+  const examiners = examinersAt(b, time), least = Math.max(1, +S.settings.minClass || 1);
+  list.forEach(o => o.n = o.count ? Math.ceil(o.count / size) : Math.max(1, examiners));
+  for (let spare = examiners - list.reduce((t, o) => t + o.n, 0); spare > 0; spare--) {
+    const open = list.filter(o => o.count / (o.n + 1) >= least);
+    if (!open.length) break;
+    open.sort((a, c) => c.count / c.n - a.count / a.n)[0].n++;
+  }
+  list.forEach(o => {
+    const n = o.n;
+    o.classes = o.used = Array.from({ length: n }, (_, i) => ({ room: "", proctors, color: palette[(o.col * 3 + i) % palette.length][0],
+      seats: o.count ? Math.floor(o.count / n) + (i < o.count % n ? 1 : 0) : size }));
+  });
+  return { time, columns: list, leftover: [], other: otherGrades(counts), draft: true };
+}
+
+const roomKey = (c, i) => c.key || String(c.room || "").trim() || "#" + i;
+function slotsFor(lay) {
+  const slots = [];
+  lay.columns.forEach(o => {
+    const seen = {};
+    o.used.forEach((c, i) => {
+      const rk = roomKey(c, i);
+      if (!seen[rk]) { seen[rk] = { id: `${o.col}:E:${rk}`, role: "examiner", rooms: [c.room], colors: [], col: o.col, grade: o.grade, fixed: c.who }; slots.push(seen[rk]); }
+      seen[rk].colors.push(c.color);
+      for (let s = 0; s < (+c.proctors || 0); s++) slots.push({ id: `${o.col}:P:${c.pid || i}:${s}`, role: "proctor", rooms: [c.room], colors: [c.color], col: o.col, grade: o.grade, cls: c.pid || i, seat: s, fixed: (c.proctorNames || [])[s] });
+    });
+  });
+  return slots;
+}
+
+// A box on the sheet (examiners or proctors of one group) holds any number of people.
+// Its seats are "col:E:room", "col:E:room~1"... for examiners and "col:P:group:0", ":1"... for proctors.
+const boxOf = id => id.includes(":E:") ? id.split("~")[0] : id.slice(0, id.lastIndexOf(":"));
+const seatNo = id => id.includes(":E:") ? +(id.split("~")[1] || 0) : +id.slice(id.lastIndexOf(":") + 1);
+const inBox = (got, box) => Object.keys(got).filter(id => boxOf(id) === box).sort((a, c) => seatNo(a) - seatNo(c));
+const boxNames = (got, box) => inBox(got, box).map(id => shortName(got[id])).join(" / ");
+function nextSeat(got, box) {
+  const last = inBox(got, box).pop(), n = last ? seatNo(last) + 1 : 0;
+  return box.includes(":E:") ? (n ? `${box}~${n}` : box) : `${box}:${n}`;
+}
+const boxesFor = lay => new Set(lay.columns.flatMap(o => o.used.flatMap((c, i) => [`${o.col}:E:${roomKey(c, i)}`, `${o.col}:P:${c.pid || i}`])));
+
+function shuffled(list, seedText) {
+  let h = 2166136261;
+  for (const ch of seedText) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  const a = list.slice().sort();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// Grades where each class should have one male and one female proctor (set on the People tab).
+const mixGrades = () => new Set(String(S.settings.mixGrades || "").split(/[\s,;]+/).map(x => x.replace(/^grade/i, "").toUpperCase()).filter(Boolean));
+const sexOf = k => (S.settings.people[k] || {}).gender || "";
+const gradeOk = (key, slot) => { const g = (S.settings.people[key] || {}).grades; return !g || !g.length || !slot.grade || g.includes(slot.grade); };
+function build(b) {
+  const prefs = S.settings.people, plan = {}, home = {}, rests = {};
+  let restedLast = new Set();
+  const order = shuffled([...new Set(here(b).map(p => p.key))], `${S.day.date}|${b}|${S.day.seed}`);
+  for (const time of sessionTimes(b)) {
+    const slots = slotsFor(layout(b, time)), got = {}, used = new Set();
+    const away = (S.day.away[b] || {})[time] || [];
+    const free = role => order.filter(k => !used.has(k) && !away.includes(k) && onShift(b, k, time) && roleOf(onShift(b, k, time)) === role);
+    const put = (slot, k) => { got[slot.id] = k; used.add(k); };
+    const hollow = new Set(outAt(b, time).filter(e => e.hollow).map(e => e.box));   // a room left with no examiner on purpose
+    const empty = role => slots.filter(s => s.role === role && !got[s.id] && !(role === "examiner" && hollow.has(boxOf(s.id)))).sort((x, y) => (x.seat || 0) - (y.seat || 0));
+    // Who sits out. With more people than seats, the ones who have rested least go first,
+    // and a person keeps their state for a session or two so the rest does not shuffle every hour.
+    const sitting = new Set();
+    for (const role of ["examiner", "proctor"]) {
+      const on = free(role), extra = on.length - slots.filter(s => s.role === role).length;
+      if (extra <= 0) continue;
+      const named = new Set(slots.filter(s => s.fixed).map(s => matchStaff(b, s.fixed)));
+      const score = k => -(rests[k] || 0) + (restedLast.has(k) ? 1 : 0);
+      on.filter(k => { const p = prefs[k] || {}; return !p.color && !p.room && !named.has(k); })
+        .sort((x, y) => score(y) - score(x) || restedLast.has(y) - restedLast.has(x) || order.indexOf(y) - order.indexOf(x))
+        .slice(0, extra).forEach(k => sitting.add(k));
+    }
+    sitting.forEach(k => used.add(k));
+    // 0. names written on the roster
+    for (const s of slots) if (s.fixed) { const k = matchStaff(b, s.fixed); if (!away.includes(k)) put(s, k); }
+    // 1. people with a fixed color or room
+    for (const role of ["examiner", "proctor"]) for (const k of free(role)) {
+      const p = prefs[k] || {};
+      if (!p.color && !p.room) continue;
+      const fits = s => gradeOk(k, s) && (!p.color || s.colors.includes(p.color)) && (!p.room || s.rooms.includes(p.room));
+      const slot = empty(role).find(fits);
+      if (slot) put(slot, k);
+    }
+    // 2. people limited to certain grades, the most limited first
+    const limit = k => ((prefs[k] || {}).grades || []).length;
+    for (const role of ["examiner", "proctor"]) for (const k of free(role).filter(limit).sort((x, y) => limit(x) - limit(y))) {
+      const open = empty(role).filter(s => gradeOk(k, s));
+      const slot = open.find(s => home[s.id] === k) || open.find(s => !home[s.id]) || open[0];
+      if (slot) put(slot, k);
+    }
+    // 2b. one male and one female proctor in each class of the chosen grades (K first), if the people are there
+    const mix = mixGrades();
+    if (mix.size) {
+      const kids = {};
+      slots.filter(s => s.role === "proctor" && mix.has(String(s.grade).toUpperCase())).forEach(s => (kids[s.col + ":" + s.cls] = kids[s.col + ":" + s.cls] || []).push(s));
+      const pool = () => order.filter(k => (!used.has(k) || sitting.has(k)) && !away.includes(k) && onShift(b, k, time) && roleOf(onShift(b, k, time)) === "proctor").sort((x, y) => sitting.has(x) - sitting.has(y));
+      Object.values(kids).filter(seats => seats.length > 1).sort((x, y) => gradeRank(String(x[0].grade).toUpperCase()) - gradeRank(String(y[0].grade).toUpperCase())).forEach(seats => {
+        for (const want of ["F", "M"]) {
+          if (seats.some(s => got[s.id] && sexOf(got[s.id]) === want)) continue;
+          const gap = seats.find(s => !got[s.id]), k = gap && pool().find(x => sexOf(x) === want && gradeOk(x, gap));
+          if (k) { sitting.delete(k); put(gap, k); }
+        }
+      });
+    }
+    // same seat as earlier in the day
+    for (const s of slots) if (!got[s.id] && !(s.role === "examiner" && hollow.has(boxOf(s.id))) && home[s.id] && free(s.role).includes(home[s.id]) && gradeOk(home[s.id], s)) put(s, home[s.id]);
+    // 3. partners together
+    const mate = k => { const m = (prefs[k] || {}).partner; return m || Object.keys(prefs).find(o => prefs[o].partner === k) || ""; };
+    const classes = {};
+    slots.filter(s => s.role === "proctor").forEach(s => (classes[s.col + ":" + s.cls] = classes[s.col + ":" + s.cls] || []).push(s));
+    for (const seats of Object.values(classes)) {
+      const holder = seats.map(s => got[s.id]).find(Boolean), gaps = seats.filter(s => !got[s.id]);
+      if (holder && gaps.length && free("proctor").includes(mate(holder)) && gradeOk(mate(holder), gaps[0])) put(gaps[0], mate(holder));
+      else if (!holder && gaps.length > 1) {
+        const k = free("proctor").find(x => mate(x) && free("proctor").includes(mate(x)) && gradeOk(x, gaps[0]) && gradeOk(mate(x), gaps[1]));
+        if (k) { const m = mate(k); put(gaps[0], k); put(gaps[1], m); }
+      }
+    }
+    // 4. everyone else
+    for (const role of ["examiner", "proctor"]) for (const slot of empty(role)) {
+      const list = free(role).filter(x => gradeOk(x, slot)), k = list.find(x => !(prefs[x] || {}).partner) || list[0];
+      if (k) put(slot, k);
+    }
+    // anyone sitting out is called back if a seat is still empty (for example one limited to certain grades)
+    for (const role of ["examiner", "proctor"]) for (const slot of empty(role)) {
+      const back = [...sitting].find(x => roleOf(onShift(b, x, time)) === role && gradeOk(x, slot));
+      if (back) { sitting.delete(back); put(slot, back); }
+    }
+    // 5. short of proctors: every group gets one before any group has two
+    const procs = slots.filter(s => s.role === "proctor");
+    const inGroup = x => procs.filter(s => s.col === x.col && s.cls === x.cls && got[s.id]).length;
+    for (const gap of procs) {
+      if (got[gap.id] || inGroup(gap)) continue;
+      const donor = procs.slice().reverse().find(d => got[d.id] && !d.fixed && inGroup(d) > 1 && gradeOk(got[d.id], gap) && !(prefs[got[d.id]] || {}).room && !(prefs[got[d.id]] || {}).color);
+      if (donor) { got[gap.id] = got[donor.id]; delete got[donor.id]; }
+    }
+    Object.assign(home, got);
+    plan[time] = got;
+    const placed = new Set(Object.values(got));
+    restedLast = new Set(order.filter(k => !away.includes(k) && !placed.has(k) && onShift(b, k, time) && ["examiner", "proctor"].includes(roleOf(onShift(b, k, time)))));
+    restedLast.forEach(k => rests[k] = (rests[k] || 0) + 1);
+  }
+  S.day.plans[b] = plan;
+  delete S.day.edited[b]; delete S.day.stale[b]; delete (S.day.done || {})[b];
+}
+// Redo automatically, unless hand changes would be lost.
+function refresh(b) { if (S.day.edited[b]) S.day.stale[b] = true; else delete S.day.plans[b]; }
+const usualChanged = b => { delete (S.day.rooms || {})[b]; refresh(b); };
+const refreshAll = () => S.settings.buildings.forEach(refresh);
+
+/* ---------- moving people by hand ---------- */
+// Admins and supervisors aren't on the sheet by themselves. These are the ones on shift who can be called in.
+const HELPERS = [["Admins", /admin/i], ["Supervisors", /supervisor/i]];
+// Each is [person, building]; the building is empty for this one. This building's people come first.
+const helpersAt = (b, t, kind) => {
+  const found = new Map();
+  for (const p of S.day.people) if (!p.helper && kind.test(p.role) && p.start <= t && t < p.end && !onShift(b, p.key, t) && (p.building === b || !found.has(p.key))) found.set(p.key, p.building === b ? "" : p.building);
+  return [...found].sort((x, y) => !!x[1] - !!y[1] || x[1].localeCompare(y[1]) || shortName(x[0]).localeCompare(shortName(y[0])));
+};
+const missingExaminers = (b, t) => {
+  const on = here(b).filter(p => roleOf(p) === "examiner" && p.start <= t && t < p.end);
+  return new Set(on.filter(p => !p.helper && (absent(b, t).includes(p.key) || removed(b, t).includes(p.key))).map(p => p.key)).size - on.filter(p => p.standIn).length;
+};
+// Put an admin or supervisor on the day's staff, for one time or for every time they are on shift.
+function callIn(key, target) {
+  const b = S.building, added = [];
+  if (target.tray === "away") return added;
+  const where = target.box || target.slot || "";
+  for (const t of wholeDay ? sessionTimes(b) : [target.time]) {
+    if (onShift(b, key, t)) continue;
+    const shift = S.day.people.find(p => !p.helper && p.key === key && HELPERS.some(h => h[1].test(p.role)) && p.start <= t && t < p.end);
+    if (!shift) continue;
+    const standIn = !where && missingExaminers(b, t) > 0;
+    const entry = { key, full: shift.full, role: standIn || where.includes(":E:") ? "examiner" : "proctor", building: b, start: t, end: t + 1, added: true, helper: true, standIn };
+    const gone = (S.day.removed || {})[b];
+    if (gone && gone[t]) gone[t] = gone[t].filter(k => k !== key);
+    S.day.people.push(entry); added.push(entry);
+  }
+  return added;
+}
+function move(key, target) {
+  const shape = () => JSON.stringify(sessionTimes(S.building).map(t => layout(S.building, t)));
+  const before = shape(), called = callIn(key, target);
+  // Standing in for a missing examiner brings the room back.
+  if (called.some(p => p.standIn) && shape() !== before) {
+    if (!S.day.edited[S.building]) { build(S.building); selected = null; save(); render(); return; }
+    S.day.stale[S.building] = true;
+  }
+  const b = S.building, plan = S.day.plans[b];
+  const times = wholeDay ? sessionTimes(b) : [target.time];
+  const away = (S.day.away[b] = S.day.away[b] || {});
+  const who = here(b).find(p => p.key === key);
+  const resplit = !!target.tray && !!who && roleOf(who) === "examiner" && (target.tray === "away" || times.some(t => (away[t] || []).includes(key)));
+  const aim = target.slot && (plan[target.time] || {})[target.slot];    // dropped on a name: take that person's place
+  let moved = 0, same = false;
+  for (const t of times) {
+    const got = plan[t] = plan[t] || {};
+    const mine = Object.keys(got).filter(id => got[id] === key);
+    const leave = () => mine.forEach(id => delete got[id]);
+    if (target.tray) {
+      leave();
+      away[t] = (away[t] || []).filter(k => k !== key);
+      if (target.tray === "away" && onShift(b, key, t)) away[t].push(key);
+      if (onShift(b, key, t)) moved++;
+      continue;
+    }
+    if (!onShift(b, key, t)) continue;
+    let seat = "";
+    if (target.box) {
+      if (!boxesFor(layout(b, t)).has(target.box)) continue;
+      if (mine.some(id => boxOf(id) === target.box)) { same = true; continue; }
+      leave(); seat = nextSeat(got, target.box);
+    } else {
+      seat = aim && Object.keys(got).find(id => got[id] === aim);
+      if (!seat) continue;
+      if (aim === key || mine.some(id => boxOf(id) === boxOf(seat))) { same = true; continue; }
+      leave();
+    }
+    got[seat] = key;
+    away[t] = (away[t] || []).filter(k => k !== key);
+    moved++;
+  }
+  if (!moved) {
+    S.day.people = S.day.people.filter(p => !called.includes(p));
+    if (!same) toast("That person isn't scheduled at that time.");
+    selected = null; render(); return;
+  }
+  if (resplit && target.tray !== "away" && (S.day.out || {})[b]) times.forEach(t => { if (S.day.out[b][t]) S.day.out[b][t] = S.day.out[b][t].filter(e => e.key !== key); });   // back from Away: their room reopens
+  if (resplit && !S.day.edited[b]) { build(b); selected = null; save(); render(); return; }
+  if (resplit) S.day.stale[b] = true;
+  S.day.edited[b] = true; delete (S.day.done || {})[b]; selected = null; save(); render();
+}
+
+// Delete (or bring back) someone at one time, or all day. Anyone already on the sheet stays on it.
+// An examiner is out. They go to Away. If another examiner is left in the grade, their room closes and its students
+// are shared out among the grade's other rooms. If nobody else is there, the room stays and shows no examiner.
+function examinerOut(key, time) {
+  const b = S.building, away = (S.day.away[b] = S.day.away[b] || {}), all = (S.day.out = S.day.out || {}), mine = all[b] = all[b] || {};
+  const fresh = !S.day.edited[b];
+  const times = (wholeDay ? sessionTimes(b) : [time]).filter(t => Object.entries((S.day.plans[b] || {})[t] || {}).some(([id, k]) => k === key && id.includes(":E:")));
+  if (!times.length) return;
+  let shared = 0;
+  for (const t of times) {
+    const got = S.day.plans[b][t], id = Object.keys(got).find(i => got[i] === key && i.includes(":E:")), box = boxOf(id);
+    delete got[id];
+    away[t] = [...new Set([...(away[t] || []), key])];
+    const column = layout(b, t).columns.find(o => o.used.some((c, i) => o.col + ":E:" + roomKey(c, i) === box));
+    const rooms = column ? [...new Set(column.used.map((c, i) => column.col + ":E:" + roomKey(c, i)))] : [];
+    const emptied = !inBox(got, box).length, closes = emptied && rooms.some(x => x !== box && inBox(got, x).length);
+    (mine[t] = mine[t] || []).push({ key, box, shut: closes, hollow: emptied && !closes });
+    if (closes) shared++;
+  }
+  if (fresh) build(b);
+  else for (const t of times) {                                   // people in a room that is gone go back to Extra
+    const got = (S.day.plans[b] || {})[t] || {}, boxes = boxesFor(layout(b, t));
+    Object.keys(got).filter(i => !boxes.has(boxOf(i))).forEach(i => delete got[i]);
+  }
+  if (!fresh) S.day.edited[b] = true;
+  delete (S.day.done || {})[b]; selected = null;
+  toast(shared ? "Their students were shared with the other examiners in this grade." : "No other examiner in this grade, so the room shows no examiner.");
+}
+function setRemoved(key, time, on) {
+  const b = S.building, shape = () => JSON.stringify(sessionTimes(b).map(t => layout(b, t)));
+  const before = shape(), all = (S.day.removed = S.day.removed || {}), mine = all[b] = all[b] || {};
+  for (const t of wholeDay ? sessionTimes(b) : [time]) {
+    if (on && Object.values((S.day.plans[b] || {})[t] || {}).includes(key)) continue;
+    const helper = S.day.people.findIndex(p => p.helper && p.key === key && p.building === b && p.start === t);
+    if (on && helper >= 0) {
+      S.day.people.splice(helper, 1);
+      const away = (S.day.away[b] || {})[t];
+      if (away) S.day.away[b][t] = away.filter(k => k !== key);
+      continue;
+    }
+    mine[t] = (mine[t] || []).filter(k => k !== key);
+    if (!on) continue;
+    mine[t].push(key);
+    const away = (S.day.away[b] || {})[t];
+    if (away) S.day.away[b][t] = away.filter(k => k !== key);
+  }
+  selected = null;
+  // Fewer or more examiners can change how many rooms are used.
+  if (shape() !== before) { if (S.day.edited[b]) S.day.stale[b] = true; else build(b); }
+}
+
+// Two rooms trade places. A room that nobody is using can be picked too.
+function deleteColumn(time, key) {
+  const b = S.building, all = (S.day.gone = S.day.gone || {}), mine = all[b] = all[b] || { sessions: [], columns: {} };
+  const column = layout(b, time).columns.find(o => o.key === key);
+  if (!column) return;
+  const boxes = new Set(column.used.flatMap((c, i) => [column.col + ":E:" + roomKey(c, i), column.col + ":P:" + (c.pid || i)]));
+  const got = (S.day.plans[b] || {})[time] || {};
+  Object.keys(got).filter(id => boxes.has(boxOf(id))).forEach(id => delete got[id]);   // those people go back to Extra
+  (mine.columns[time] = mine.columns[time] || []).push(key);
+  delete (S.day.done || {})[b]; selected = null;
+}
+function deleteSession(time) {
+  const b = S.building, all = (S.day.gone = S.day.gone || {}), mine = all[b] = all[b] || { sessions: [], columns: {} };
+  if (!mine.sessions.includes(time)) mine.sessions.push(time);
+  delete mine.columns[time];
+  if (S.day.plans[b]) delete S.day.plans[b][time];
+  if (String(S.time) === String(time)) S.time = "all";
+  delete (S.day.done || {})[b]; selected = null;
+}
+function bringBack(kind, time, key) {
+  const b = S.building, mine = goneAt(b);
+  if (kind === "session") mine.sessions = (mine.sessions || []).filter(t => t !== time);
+  else if (mine.columns && mine.columns[time]) { mine.columns[time] = mine.columns[time].filter(k => k !== key); if (!mine.columns[time].length) delete mine.columns[time]; }
+  delete (S.day.done || {})[b]; refresh(b);
+}
+// Change the number shown at one time, on the app's rows and on added ones.
+function relabel(t, from, to) {
+  const b = S.building, all = (S.day.swaps = S.day.swaps || {}), mine = all[b] = all[b] || {};
+  const map = Object.assign({}, mine[t]);
+  const first = label => Object.keys(map).find(o => map[o] === label) || label;   // the room that now shows this number
+  const shown = new Set(baseLayout(b, t).columns.flatMap(o => o.used.map(c => map[cleanRoom(c.room)] || cleanRoom(c.room))));
+  const taken = layout(b, t).columns.some(o => o.used.some(c => cleanRoom(c.room) === to));   // a room already in use trades places
+  const a = first(from), z = first(to);
+  if (shown.has(from)) map[a] = to;
+  if (taken && shown.has(to)) map[z] = from;
+  Object.keys(map).forEach(o => { if (map[o] === o) delete map[o]; });
+  mine[t] = map;
+  extraAt(b, t).forEach(x => { if (x.room === from) x.room = to; else if (taken && x.room === to) x.room = from; });
+}
+const movedRoom = (t, label) => { const sp = ((S.day.split || {})[S.building] || {})[t]; return !!sp && layout(S.building, t).columns.some(o => o.used.some((c, i) => sp[groupId(o, c, i)] && cleanRoom(c.room) === label)); };
+const movedNote = () => toast("That color was moved by hand. Double-click its room number to change it.");
+function swapRooms(from, to, time) {
+  const b = S.building; if (from === to) return;
+  if ((wholeDay ? sessionTimes(b) : [time]).some(t => movedRoom(t, from) || movedRoom(t, to))) { movedNote(); render(); return; }
+  for (const t of wholeDay ? sessionTimes(b) : [time]) relabel(t, from, to);
+  selected = null; delete (S.day.done || {})[b]; save(); render();
+}
+// Move one color group to another room (or back); the other colors stay where they are.
+function moveRow(group, to, time) {
+  const b = S.building; to = cleanRoom(to);
+  if (!to) return;
+  const all = (S.day.split = S.day.split || {}), mine = all[b] = all[b] || {};
+  let moved = 0;
+  for (const t of wholeDay ? sessionTimes(b) : [time]) {
+    const had = mine[t] && mine[t][group];
+    if (had) delete mine[t][group];
+    const lay = layout(b, t), column = lay.columns.find(o => o.used.some((c, i) => groupId(o, c, i) === group));
+    if (!column) { if (had) mine[t][group] = had; continue; }
+    const row = column.used.find((c, i) => groupId(column, c, i) === group);
+    if (cleanRoom(row.room) === to) { if (had) moved++; continue; }
+    if (lay.columns.some(o => o !== column && o.used.some(c => cleanRoom(c.room) === to))) { if (had) mine[t][group] = had; if (t === time) toast("Room " + to + " is used by another grade at " + shortTime(t) + "."); continue; }
+    (mine[t] = mine[t] || {})[group] = to; moved++;
+  }
+  if (moved) {
+    for (const t of wholeDay ? sessionTimes(b) : [time]) {
+      const got = (S.day.plans[b] || {})[t], boxes = boxesFor(layout(b, t));
+      if (got) Object.keys(got).filter(id => !boxes.has(boxOf(id))).forEach(id => delete got[id]);
+    }
+    selected = null; delete (S.day.done || {})[b]; save();
+  }
+  render();
+}
+function renameRoom(from, to, time) {
+  const b = S.building; to = cleanRoom(to);
+  if (!to || to === from) return;
+  if ((wholeDay ? sessionTimes(b) : [time]).some(t => movedRoom(t, from) || movedRoom(t, to))) { movedNote(); render(); return; }
+  for (const t of wholeDay ? sessionTimes(b) : [time]) relabel(t, from, to);
+  selected = null; delete (S.day.done || {})[b]; save(); render();
+}
+function editCount(id, time) {
+  const b = S.building, dlg = $("#dlg"), col = id.split("|")[0];
+  const column = layout(b, time).columns.find(o => o.key === col);
+  const row = column && column.used.find((c, i) => col + "|" + groupId(column, c, i) === id);
+  if (!row) return;
+  const typed = ((((S.day.typed || {})[b] || {})[time]) || {})[id] !== undefined;
+  dlg.innerHTML = '<h3 style="margin-top:0">' + shortTime(time) + ": students" + (row.room ? " in room " + esc(row.room) : "") + '</h3><p>Students: <input id="tallyNew" type="number" min="0" value="' + esc(row.seats) + '" style="width:90px"> <button class="main" id="tallyOk">Save</button></p>' +
+    '<p class="muted">The total at the top of the column follows.</p><div class="bar">' + (typed ? '<button id="tallyBack">Use the app\'s number</button>' : "") + '<button id="tallyNo">Cancel</button></div>';
+  dlg.showModal();
+  const input = $("#tallyNew"); input.focus(); input.select();
+  const put = n => {
+    const all = (S.day.typed = S.day.typed || {}), mine = all[b] = all[b] || {}, at = mine[time] = mine[time] || {};
+    if (n === null) delete at[id]; else at[id] = n;
+    delete (S.day.done || {})[b]; dlg.close(); save(); render();
+  };
+  const ok = () => {
+    const v = input.value.trim();
+    if (!/^\d+$/.test(v)) { toast("Type a whole number."); return; }
+    put(+v);
+  };
+  $("#tallyOk").onclick = ok;
+  input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok(); } };
+  if (typed) $("#tallyBack").onclick = () => put(null);
+  $("#tallyNo").onclick = () => dlg.close();
+}
+
+function editRoom(room, time, group) {
+  const b = S.building, dlg = $("#dlg"), clean = x => String(x || "").trim();
+  const used = new Set(layout(b, time).columns.flatMap(o => o.used.map(c => clean(c.room))));
+  const others = [...new Set([...roomsFor(b).map(x => clean(x.room)), ...used])].filter(x => x && x !== room);
+  // several colors in this room: the change can be for this color alone
+  const lay = layout(b, time), column = group && lay.columns.find(o => o.used.some((c, i) => groupId(o, c, i) === group));
+  const mates = column ? column.used.filter(c => clean(c.room) === room) : [], several = mates.length > 1, moved = !!(group && ((S.day.split || {})[b] || {})[time] && ((S.day.split || {})[b] || {})[time][group]);
+  const mine = column && column.used.find((c, i) => groupId(column, c, i) === group);
+  const elsewhere = new Set(column ? lay.columns.filter(o => o !== column).flatMap(o => o.used.map(c => clean(c.room))) : []);
+  const one = () => (several || moved) && (!several || dlg.querySelector('[name=scope]:checked').value === "row");
+  const choices = () => others.filter(x => !one() || !elsewhere.has(x));
+  // a color alone in its room can share a room that another color of the same grade has, or trade places with it
+  const lone = !several && !moved, sameGrade = new Set(column ? column.used.filter(c => c !== mine).map(c => clean(c.room)) : []);
+  const buttons = () => choices().map(x => lone && sameGrade.has(x)
+    ? '<button data-to="' + esc(x) + '" data-how="share">' + esc(x) + ' (share)</button><button data-to="' + esc(x) + '" data-how="swap">' + esc(x) + ' (swap)</button>'
+    : '<button data-to="' + esc(x) + '">' + esc(x) + (!one() && used.has(x) ? " (swap)" : "") + '</button>').join("");
+  dlg.innerHTML = '<h3 style="margin-top:0">' + shortTime(time) + ': room ' + esc(room) + ((several || moved) && mine ? ' (' + esc(mine.color) + ')' : '') + '</h3>' +
+    (several ? '<p style="margin:0 0 8px"><label><input type="radio" name="scope" value="row" checked> Just <b>' + esc(mine ? mine.color : "this color") + '</b></label><br><label><input type="radio" name="scope" value="all"> All ' + mates.length + ' colors in this room</label></p>' : '') +
+    '<p>Change it to: <input id="roomNew" value="' + esc(room) + '" size="10"> <button class="main" id="roomOk">Save</button></p>' +
+    (others.length ? '<p class="muted" style="margin-bottom:4px">Or choose a room.' + (several ? "" : " One already in use swaps with this row.") + '</p><div class="bar" id="roomButtons"></div>' : "") +
+    '<p class="muted">' + (wholeDay ? "This changes the whole day." : "This changes this time only.") + '</p><div class="bar"><button id="rCancel">Cancel</button></div>';
+  dlg.showModal();
+  const input = $("#roomNew"); input.focus(); input.select();
+  const apply = (to, how) => { dlg.close(); if (how === "swap") renameRoom(room, to, time); else if (how === "share" || one() || (lone && sameGrade.has(clean(to)))) moveRow(group, to, time); else renameRoom(room, to, time); };
+  const fill = () => { const box = $("#roomButtons"); if (!box) return; box.innerHTML = buttons(); box.querySelectorAll("[data-to]").forEach(x => x.onclick = () => apply(x.dataset.to, x.dataset.how)); };
+  fill();
+  dlg.querySelectorAll("[name=scope]").forEach(x => x.onchange = fill);
+  const save = () => apply(input.value);
+  $("#roomOk").onclick = save;
+  input.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); save(); } };
+  $("#rCancel").onclick = () => dlg.close();
+}
+
+// Give a group a color. A group that already has that color takes this one's old color.
+function swapColor(group, color, time) {
+  const b = S.building, target = groupsAt(b, time).find(g => g.id === group);
+  if (!target || !color || target.color === color) { render(); return; }
+  const old = target.color, all = (S.day.paint = S.day.paint || {}), mine = all[b] = all[b] || {};
+  for (const t of wholeDay ? sessionTimes(b) : [time]) {
+    const map = Object.assign({}, mine[t]);
+    for (const g of groupsAt(b, t)) {
+      if (t === time) { if (g.id === group) map[g.id] = color; else if (g.color === color) map[g.id] = old; }
+      else if (g.color === old) map[g.id] = color;
+      else if (g.color === color) map[g.id] = old;
+    }
+    mine[t] = map;
+  }
+  delete (S.day.done || {})[b]; save(); render();
+}
+
+/* ---------- names on the sheet ---------- */
+function shortName(key) {
+  if (key.startsWith("roster:")) return key.slice(7);
+  const p = S.settings.people[key] || {}, full = p.full || (S.day.people.find(o => o.key === key) || {}).full || key;
+  if (p.show) return p.show;
+  const auto = f => { const m = f.match(/\(([^)]+)\)/); return m ? m[1] : f.split(" ")[0]; };
+  const name = auto(full);
+  const clash = S.day.people.some(o => o.key !== key && o.building === S.building && auto(o.full) === name);
+  const words = full.split(" ");
+  return clash && words.length > 1 ? `${name} ${words[words.length - 1][0]}.` : name;
+}
+
+/* ---------- the sheet ---------- */
+const allSessions = b => sessionTimes(b).map(t => layout(b, t)).filter(l => l.columns.length);
+const shownSessions = b => { const all = allSessions(b), one = all.filter(l => String(l.time) === String(S.time)); return one.length ? one : all; };
+function sheetModel(lay) {
+  const cols = lay.columns.map(o => Object.assign({ time: lay.time }, o));
+  return { cols, examRows: Math.max(8, ...cols.map(c => c.used.length)), procRows: Math.max(6, ...cols.map(c => c.used.length)) };
+}
+function typeName() { const r = rosterNow(); return r && r.type ? r.type : "Classical"; }
+function defaultTitle(b) {
+  const r = rosterNow(), grades = new Set();
+  if (r && r.counts[b]) Object.values(r.counts[b]).forEach(c => Object.keys(c).forEach(g => gradeRank(g) < 99 && grades.add(g)));
+  const list = [...grades].sort((a, c) => gradeRank(a) - gradeRank(c)).join(", ");
+  return [`${S.day.dow} ${S.day.date}`.trim(), list, typeName(), b].filter(Boolean).join(" - ");
+}
+const title = b => S.day.titles[b] || defaultTitle(b);
+const headText = c => [shortTime(c.time), c.count ? `(${c.count})` : "", gradeLabel(c.grade), typeName()].filter(Boolean).join(" ");
+
+function cellInfo(c, i, role) {
+  const cls = c.used[i];
+  if (!cls) return null;
+  if (role === "examiner") return { cls, box: `${c.col}:E:${roomKey(cls, i)}`, wanted: true, tail: `${cls.room ? ` (${cls.room})` : ""}${cls.seats === "" ? "" : ` (${cls.seats})`}` };
+  return { cls, box: `${c.col}:P:${cls.pid || i}`, wanted: +cls.proctors > 0, tail: "" };
+}
+// Dropping on a name takes that person's place; dropping anywhere else in the box adds to it.
+function cellHTML(c, i, role, plan) {
+  const info = cellInfo(c, i, role);
+  if (!info) return `<td data-blank data-col="${esc(c.key)}" data-time="${c.time}"></td>`;
+  const got = plan[c.time] || {};
+  const ids = inBox(got, info.box), solo = role === "examiner" && ids.length === 1, parts = ids.map(id => `<span class="drop" data-time="${c.time}" data-slot="${esc(id)}"><span class="chip${selected === got[id] ? " sel" : ""}" draggable="true" data-key="${esc(got[id])}" data-time="${c.time}">${esc(shortName(got[id]))}</span>${role === "examiner" ? `<button class="x${solo ? " corner" : ""} noprint" data-act="examOut" data-time="${c.time}" data-key="${esc(got[id])}" title="This examiner is out: share their students with the other examiners of this grade">✕</button>` : ""}</span>`);
+  const inner = parts.length ? parts.join(" / ") : info.wanted ? (role === "examiner" ? `<span class="noexam">No examiner</span>` : `<span class="open">needs ${role}</span>`) : "";
+  const room = role === "examiner" ? String(info.cls.room || "").trim() : "";
+  let tail = room ? ` <span class="room" draggable="true" data-room="${esc(room)}" data-time="${c.time}" title="Double-click to change this room, or drag it onto another room to swap">(${esc(room)})</span>${info.cls.seats === "" ? "" : ` (${esc(info.cls.seats)})`}` : esc(info.tail);
+  if (role === "examiner" && info.cls.seats !== "") tail = tail.replace(/ \((\d+)\)$/, (all, n) => ` <span class="tally" data-time="${c.time}" data-id="${esc(c.key + "|" + groupId(c, info.cls, i))}" title="Double-click to change the number of students">(${n})</span>`);
+  const drop = role === "examiner" && !ids.length && info.cls.added ? `<button class="x corner noprint" data-act="delRow" data-time="${c.time}" data-id="${esc(info.cls.added)}" title="Delete this row (nobody is assigned)">✕</button>` : "";
+  return `<td class="drop${solo || drop ? " hasx" : ""}" draggable="true" data-group="${esc(groupId(c, info.cls, i))}" data-color="${esc(info.cls.color)}" data-time="${c.time}" data-box="${esc(info.box)}"${room ? ` data-room="${esc(room)}"` : ""} style="background:${colorHex(info.cls.color)};color:${ink(colorHex(info.cls.color))}">${inner}${tail}${drop}</td>`;
+}
+function sheetHTML(b, lay) {
+  const m = sheetModel(lay), plan = S.day.plans[b] || {};
+  let h = `<table class="sheet"><colgroup><col class="label">${m.cols.map(() => '<col class="cls">').join("")}</colgroup>`;
+  h += `<tr><td class="label"></td>${m.cols.map(c => `<th data-col="${esc(c.key)}" data-time="${c.time}" data-head="${c.time}:${c.col}" title="Click to change grade or number of students">${esc(headText(c))}<button class="x noprint" data-act="delCol" data-time="${c.time}" data-key="${esc(c.key)}" title="Delete this column">✕</button></th>`).join("")}</tr>`;
+  const block = (label, role, n) => { for (let i = 0; i < n; i++) h += `<tr><td class="label">${label} ${i + 1}</td>${m.cols.map(c => cellHTML(c, i, role, plan)).join("")}</tr>`; };
+  block("Examiner", "examiner", m.examRows);
+  h += `<tr class="gap"><td></td>${m.cols.map(() => "<td></td>").join("")}</tr>`;
+  block("Proctor", "proctor", m.procRows);
+  return `<div class="tablerow">${h}</table><button class="plus noprint" data-act="addCols" data-at="${lay.time}" title="Add a column">+</button></div>`;
+}
+function excelHTML(b) {
+  const plan = S.day.plans[b] || {};
+  const td = (v, bg, extra = "") => `<td style="border:.5pt solid #000;text-align:center;font-family:Calibri;font-size:11pt;${bg ? `background:${bg};color:${ink(bg)};` : ""}${extra}">${esc(v)}</td>`;
+  return shownSessions(b).map(lay => {
+    const m = sheetModel(lay);
+    let h = `<table style="border-collapse:collapse"><tr><td colspan="${m.cols.length + 1}" style="font-family:Calibri;font-size:16pt;font-weight:bold">${esc(title(b))}</td></tr><tr></tr>`;
+    h += `<tr>${td("")}${m.cols.map(c => td(headText(c), "#d9d9d9", "width:170pt;")).join("")}</tr>`;
+    const block = (label, role, n) => { for (let i = 0; i < n; i++) h += `<tr>${td(label + " " + (i + 1), "#fce4d6")}${m.cols.map(c => {
+      const info = cellInfo(c, i, role);
+      if (!info) return td("");
+      const names = boxNames(plan[c.time] || {}, info.box);
+      return td(names ? names + info.tail : role === "examiner" ? "No examiner" + info.tail : "", colorHex(info.cls.color));
+    }).join("")}</tr>`; };
+    block("Examiner", "examiner", m.examRows);
+    h += `<tr>${td("", "#d9d9d9")}${m.cols.map(() => td("")).join("")}</tr>`;
+    block("Proctor", "proctor", m.procRows);
+    return h + "</table>";
+  }).join("<br><br>");
+}
+function copyForExcel() {
+  const html = excelHTML(S.building);
+  const onCopy = e => { e.clipboardData.setData("text/html", html); e.clipboardData.setData("text/plain", title(S.building)); e.preventDefault(); };
+  document.addEventListener("copy", onCopy);
+  const ok = document.execCommand("copy");
+  document.removeEventListener("copy", onCopy);
+  toast(ok ? "Copied. Open Excel, click one cell and press Ctrl+V." : "Copy didn't work in this browser.");
+}
+
+/* ---------- one spreadsheet file with every session (opens in Google Sheets or Excel) ---------- */
+// An .xlsx file is a zip of XML. The parts are stored without compression.
+function zip(files) {
+  const table = [];
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+  const crc = bytes => { let c = ~0; for (const x of bytes) c = table[(c ^ x) & 255] ^ (c >>> 8); return (~c) >>> 0; };
+  const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
+  const parts = [], index = [], text = new TextEncoder();
+  let at = 0;
+  for (const [name, body] of files) {
+    const path = text.encode(name), data = text.encode(body);
+    const same = [...u16(0x800), ...u16(0), ...u16(0), ...u16(33), ...u32(crc(data)), ...u32(data.length), ...u32(data.length), ...u16(path.length), ...u16(0)];
+    const local = new Uint8Array([...u32(0x04034b50), ...u16(20), ...same]);
+    index.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...same, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(at)]), path);
+    parts.push(local, path, data);
+    at += local.length + path.length + data.length;
+  }
+  const size = index.reduce((n, p) => n + p.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u32(0), ...u16(files.length), ...u16(files.length), ...u32(size), ...u32(at), ...u16(0)]);
+  return new Blob([...parts, ...index, end], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function workbook(b) {
+  const plan = S.day.plans[b] || {}, xml = t => esc(String(t).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ""));
+  const fills = [], styles = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'], known = {};
+  // A bordered, centred cell of one color.
+  const style = bg => {
+    if (!(bg in known)) {
+      fills.push('<fill><patternFill patternType="solid"><fgColor rgb="FF' + bg.slice(1).toUpperCase() + '"/><bgColor indexed="64"/></patternFill></fill>');
+      known[bg] = styles.push('<xf numFmtId="0" fontId="' + (ink(bg) === "#ffffff" ? 1 : 0) + '" fillId="' + (fills.length + 1) + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>') - 1;
+    }
+    return known[bg];
+  };
+  const letter = i => String.fromCharCode(65 + i), rows = [], merges = [], breaks = [], widths = [];
+  const cell = (r, i, text, s) => '<c r="' + letter(i) + r + '" s="' + s + '"' + (text ? ' t="inlineStr"><is><t xml:space="preserve">' + xml(text) + "</t></is></c>" : "/>");
+  const row = cells => { const r = rows.length + 1; rows.push('<row r="' + r + '">' + cells.map(([text, s], i) => { widths[i] = Math.max(widths[i] || (i ? 30 : 13), i && s !== 1 ? String(text).length + 4 : 0); return cell(r, i, text, s); }).join("") + "</row>"); return r; };
+  for (const lay of allSessions(b)) {
+    const m = sheetModel(lay);
+    if (rows.length) { row([]); breaks.push(rows.length); }
+    const top = row([[title(b), 1]]);
+    merges.push("A" + top + ":" + letter(m.cols.length) + top);
+    row([["", style("#ffffff")], ...m.cols.map(c => [headText(c), style("#d9d9d9")])]);
+    const block = (label, role, n) => { for (let i = 0; i < n; i++) row([[label + " " + (i + 1), style("#fce4d6")], ...m.cols.map(c => { const t = cellText(c, i, role, plan); return [t.text, style(t.bg)]; })]); };
+    block("Examiner", "examiner", m.examRows);
+    row([["", style("#d9d9d9")], ...m.cols.map(() => ["", style("#ffffff")])]);
+    block("Proctor", "proctor", m.procRows);
+  }
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", pack = "http://schemas.openxmlformats.org/package/2006/relationships";
+  const type = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  const side = n => "<" + n + ' style="thin"><color rgb="FF000000"/></' + n + ">";
+  const font = (size, color, bold) => "<font>" + (bold ? "<b/>" : "") + '<sz val="' + size + '"/><color rgb="' + color + '"/><name val="Calibri"/></font>';
+  return zip([
+    ["[Content_Types].xml", head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="' + type + 'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + type + 'worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="' + type + 'styles+xml"/></Types>'],
+    ["_rels/.rels", head + '<Relationships xmlns="' + pack + '"><Relationship Id="rId1" Type="' + rel + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml", head + '<workbook xmlns="' + main + '" xmlns:r="' + rel + '"><sheets><sheet name="All sessions" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ["xl/_rels/workbook.xml.rels", head + '<Relationships xmlns="' + pack + '"><Relationship Id="rId1" Type="' + rel + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + rel + '/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml", head + '<styleSheet xmlns="' + main + '"><fonts count="3">' + font(11, "FF000000") + font(11, "FFFFFFFF") + font(16, "FF000000", true) + '</fonts><fills count="' + (fills.length + 2) + '"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' + fills.join("") + '</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + side("left") + side("right") + side("top") + side("bottom") + '<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + styles.length + '">' + styles.join("") + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+    ["xl/worksheets/sheet1.xml", head + '<worksheet xmlns="' + main + '"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join("") + "</cols><sheetData>" + rows.join("") + "</sheetData>" + (merges.length ? '<mergeCells count="' + merges.length + '">' + merges.map(x => '<mergeCell ref="' + x + '"/>').join("") + "</mergeCells>" : "") + '<pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/>' + (breaks.length ? '<rowBreaks count="' + breaks.length + '" manualBreakCount="' + breaks.length + '">' + breaks.map(r => '<brk id="' + r + '" max="16383" man="1"/>').join("") + "</rowBreaks>" : "") + "</worksheet>"]
+  ]);
+}
+function exportSheet() {
+  const b = S.building;
+  if (!allSessions(b).length) { toast("There is nothing to export yet."); return; }
+  const [mm, dd, yy] = S.day.date.split("/");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(workbook(b));
+  a.download = yy + "-" + mm.padStart(2, "0") + "-" + dd.padStart(2, "0") + " " + b.replace(/[\\/:*?"<>|]/g, "") + " assignments.xlsx";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast("Saved to your Downloads folder. For Google Sheets, drag the file into Google Drive and open it.");
+}
+
+/* ---------- pictures, one per session ---------- */
+function cellText(c, i, role, plan) {
+  const info = cellInfo(c, i, role);
+  if (!info) return { text: "", bg: "#ffffff" };
+  const names = boxNames(plan[c.time] || {}, info.box);
+  return { text: names ? names + info.tail : role === "examiner" ? "No examiner" + info.tail : "", bg: colorHex(info.cls.color) };
+}
+function picture(b, lay) {
+  const m = sheetModel(lay), plan = S.day.plans[b] || {}, font = 'Calibri, "Segoe UI", Arial, sans-serif';
+  const label = 110, row = 30, pad = 12, head = 70;
+  const rows = 1 + m.examRows + 1 + m.procRows;
+  const canvas = document.createElement("canvas"), g = canvas.getContext("2d");
+  g.font = `16px ${font}`;
+  let cls = 320;
+  m.cols.forEach(c => ["examiner", "proctor"].forEach(role => { for (let i = 0; i < c.used.length; i++) cls = Math.max(cls, Math.ceil(g.measureText(cellText(c, i, role, plan).text).width) + 16); }));
+  g.font = `bold 22px ${font}`;
+  const width = Math.max(label + cls * m.cols.length, Math.ceil(g.measureText(title(b)).width)) + pad * 2;
+  const height = head + row * rows + pad;
+  canvas.width = width * 2; canvas.height = height * 2;       // double size so it stays sharp
+  g.scale(2, 2); g.textBaseline = "middle";
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, width, height);
+  g.fillStyle = "#000000"; g.font = `bold 22px ${font}`; g.fillText(title(b), pad, pad + 14);
+  g.fillRect(pad, pad + 30, width - pad * 2, 2);
+  const box = (x, y, w, bg, text) => {
+    g.fillStyle = bg; g.fillRect(x, y, w, row);
+    g.strokeStyle = "#000000"; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w, row);
+    if (!text) return;
+    let size = 16;
+    do { g.font = `${size}px ${font}`; } while (g.measureText(text).width > w - 8 && --size > 8);
+    g.fillStyle = ink(bg); g.textAlign = "center"; g.fillText(text, x + w / 2, y + row / 2 + 1); g.textAlign = "left";
+  };
+  let y = head;
+  const line = (first, firstBg, cells) => { box(pad, y, label, firstBg, first); cells.forEach((c, i) => box(pad + label + cls * i, y, cls, c.bg, c.text)); y += row; };
+  line("", "#ffffff", m.cols.map(c => ({ bg: "#d9d9d9", text: headText(c) })));
+  for (let i = 0; i < m.examRows; i++) line(`Examiner ${i + 1}`, "#fce4d6", m.cols.map(c => cellText(c, i, "examiner", plan)));
+  line("", "#d9d9d9", m.cols.map(() => ({ bg: "#ffffff", text: "" })));
+  for (let i = 0; i < m.procRows; i++) line(`Proctor ${i + 1}`, "#fce4d6", m.cols.map(c => cellText(c, i, "proctor", plan)));
+  return canvas;
+}
+function pictureName(b, time) {
+  const [mm, dd, yy] = S.day.date.split("/");
+  return `${yy}-${mm.padStart(2, "0")}-${dd.padStart(2, "0")} ${b} ${shortTime(time).replace(":", "-")}.png`;
+}
+function savePictures() {
+  const b = S.building, list = shownSessions(b);
+  if (!list.length) { toast("There are no sessions to save."); return; }
+  list.forEach((lay, i) => {
+    const url = picture(b, lay).toDataURL("image/png"), name = pictureName(b, lay.time);
+    setTimeout(() => { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }, i * 400);
+  });
+  if (list.length === allSessions(b).length) (S.day.done = S.day.done || {})[b] = true;
+  toast(`Saving ${list.length} picture${list.length > 1 ? "s" : ""} to your Downloads folder. If the browser asks, choose Allow.`);
+}
+function copyPicture(el) {
+  const b = S.building, lay = shownSessions(b).find(l => String(l.time) === el.dataset.at);
+  try {
+    const blob = new Promise(done => picture(b, lay).toBlob(done, "image/png"));
+    navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+      .then(() => toast("Picture copied. Press Ctrl+V where you want it."), () => toast("Copy didn't work here. Use the save button instead."));
+  } catch (e) { toast("Copy didn't work here. Use the save button instead."); }
+}
+
+/* ---------- messages ---------- */
+function alerts(b) {
+  const out = [], bad = t => out.push(["bad", t]), note = t => out.push(["", t]);
+  const plan = S.day.plans[b] || {};
+  if (!rosterNow() && S.lastRoster && S.day.date && S.lastRoster !== S.day.date) bad(`The last roster you pasted is for ${S.lastRoster}, but this schedule is for ${S.day.date}. Paste the roster for ${S.day.date}.`);
+  else if ((!rosterNow() || !rosterNow().counts[b]) && !Object.keys(S.day.headers[b] || {}).length) note(`No student counts for ${b} yet. Copy the roster and press Ctrl+V, or click a column heading to type the numbers.`);
+  if (!dayRooms(b).length && !fromCard(b)) note(`Rooms for ${b} aren't set up, so these classes are a draft (up to ${S.settings.perClass} students each). Add the real rooms under Rooms.`);
+  if (rosterNow()) Object.keys(rosterNow().counts).filter(x => !here(x).length).forEach(x => bad(`The roster has students at "${x}", but nobody is scheduled there.`));
+  const mix = mixGrades();
+  if (mix.size) {
+    const unset = new Set(here(b).filter(p => roleOf(p) === "proctor" && !sexOf(p.key)).map(p => p.key)).size;
+    if (unset) note(`${unset} proctor${unset > 1 ? "s have" : " has"} no gender set yet (People tab), so I can't put a male and a female together in grade ${[...mix].join(", ")} classes.`);
+  }
+  for (const time of sessionTimes(b)) {
+    const lay = layout(b, time), got = plan[time] || {}, slots = slotsFor(lay);
+    // Short means a box with nobody, or fewer people than planned places; how they are shared out is up to you.
+    const gone = (S.day.away[b] || {})[time] || [];
+    const short = role => {
+      const places = slots.filter(s => s.role === role), boxes = [...new Set(places.map(s => boxOf(s.id)))];
+      const people = new Set(here(b).filter(x => roleOf(x) === role && x.start <= time && time < x.end && !gone.includes(x.key) && !removed(b, time).includes(x.key)).map(x => x.key));
+      boxes.forEach(x => inBox(got, x).forEach(id => people.add(got[id])));
+      return Math.max(boxes.filter(x => !inBox(got, x).length).length, places.length - people.size);
+    };
+    const e = short("examiner"), p = short("proctor"), t = shortTime(time);
+    if (e || p) bad(`${t}: ${[e && `${e} examiner${e > 1 ? "s" : ""}`, p && `${p} proctor${p > 1 ? "s" : ""}`].filter(Boolean).join(" and ")} short.`);
+    if (lay.card) cardChecks(b, lay, got, bad, note);
+    if (mix.size) {
+      const done = new Set();
+      slots.filter(x => x.role === "proctor" && mix.has(String(x.grade).toUpperCase())).forEach(x => {
+        const box = boxOf(x.id);
+        if (done.has(box)) return; done.add(box);
+        const seats = slots.filter(y => boxOf(y.id) === box), sexes = inBox(got, box).map(id => sexOf(got[id]));
+        if (seats.length < 2 || sexes.length < 2 || sexes.every(v => !v)) return;
+        const needs = [!sexes.includes("F") && "female", !sexes.includes("M") && "male"].filter(Boolean);
+        if (needs.length) bad(`${t} ${gradeLabel(x.grade)}${x.colors[0] ? " " + x.colors[0] : ""}: no ${needs.join(" or ")} proctor. Try to bring one in from Extra.`);
+      });
+    }
+    const inRoom = {}, moved = new Set();
+    lay.columns.forEach(c => c.used.forEach(x => { const r = String(x.room || "").trim(); inRoom[r] = (inRoom[r] || 0) + (+x.seats || 0); if (x.swapped) moved.add(r); }));
+    moved.forEach(r => { const room = dayRooms(b).find(x => String(x.room).trim() === r); if (room && inRoom[r] > +room.seats) bad(`${t}: room ${r} holds ${room.seats}, but ${inRoom[r]} students are in it now.`); });
+    [...new Set(Object.keys(got).map(id => ({ k: got[id], s: slots.find(x => boxOf(x.id) === boxOf(id)) })).filter(x => x.s && !gradeOk(x.k, x.s)).map(x => `${t}: ${shortName(x.k)} is in ${gradeLabel(x.s.grade)}, which isn't one of their grades.`))].forEach(note);
+    lay.columns.forEach(c => { if (c.holds !== undefined && c.count > c.holds) bad(`${t} ${gradeLabel(c.grade)}: ${c.count} students but the rooms left for them hold ${c.holds}. Add a room under Today's rooms.`); });
+    if (lay.leftover.length) bad(`${t}: no room left for ${lay.leftover.join(", ")}. Add one under Today's rooms.`);
+    if (lay.other.length) note(`${t}: ${lay.other.join(", ")} (not put in a class).`);
+  }
+  S.day.open.filter(o => o.building === b && (S.settings.roles[o.role] || "off") !== "off").forEach(o => note(`The schedule has a ${o.role} shift with no name, ${shortTime(o.start)} to ${shortTime(o.end)}.`));
+  if (S.day.unread.length) bad(`I couldn't read ${S.day.unread.length} shift(s): ${S.day.unread.join(" | ")}`);
+  here(b).filter(p => p.full.split(" ").length > 5).forEach(p => note(`Check this name: "${p.full}".`));
+  if (!out.some(a => a[0] === "bad")) out.push(["good", "Every class has its examiner and proctors."]);
+  return out;
+}
+
+function cardChecks(b, lay, got, bad, note) {
+  const t = shortTime(lay.time), seen = {};
+  if (lay.missing) bad(`${t}: ${lay.missing} student${lay.missing > 1 ? "s have" : " has"} no examiner on the roster.`);
+  lay.columns[0].classes.forEach((c, i) => {
+    if (c.colorText && !c.color) note(`${t}: the roster's color "${c.colorText}" isn't in your color list.`);
+    inBox(got, `0:E:${roomKey(c, i)}`).forEach(id => {
+    const k = got[id];
+    if (!onShift(b, k, lay.time) || k.startsWith("roster:")) note(`${t}: ${shortName(k)} is on the roster but not scheduled then.`);
+    if (seen[k]) bad(`${t}: ${shortName(k)} has two groups at the same time.`);
+    seen[k] = true;
+    });
+  });
+}
+
+/* ---------- screens ---------- */
+function render() { ({ today: renderToday, people: renderPeople, rooms: renderRooms, setup: renderSetup })[tab](); document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === tab)); }
+
+// Redrawing keeps the side pane and any sideways-scrolled sheet where they were.
+function holdScroll(draw) {
+  const spots = () => [...document.querySelectorAll(".side, .side .tray, #main .wrap")];   // one of each per time
+  const was = spots().map(x => [x.scrollTop, x.scrollLeft]);
+  draw();
+  spots().forEach((x, i) => { if (was[i]) [x.scrollTop, x.scrollLeft] = was[i]; });
+}
+function renderToday() { holdScroll(drawToday); }
+// The schedule and the roster each have their own place.
+function uploads(b) {
+  const loaded = S.day.people.length > 0, roster = rosterNow();
+  const counts = roster && roster.counts[b];
+  const students = counts ? Math.max(0, Object.values(counts).reduce((n, g) => n + Object.values(g).reduce((x, y) => x + y, 0), 0)) : 0;
+  const typed = Object.keys(S.day.headers[b] || {}).length > 0;
+  const state = (cls, text) => `<p class="state ${cls}">${cls === "done" ? "✓ " : ""}${text}</p>`;
+  const scheduleState = loaded ? state("done", `${esc(S.day.dow)} ${esc(S.day.date)}: ${new Set(S.day.people.map(p => p.key)).size} people`) : state("todo", "Not added yet");
+  let rosterState = state("todo", "Not added yet"), rosterDone = false;
+  if (loaded && counts) { rosterState = state("done", `${students} students at ${esc(b)}`); rosterDone = true; }
+  else if (loaded && typed) { rosterState = state("done", "Counts typed by hand"); rosterDone = true; }
+  else if (loaded && (S.day.skip || {})[b]) rosterState = state("todo", "Skipped for today");
+  else if (!loaded && S.lastRoster) rosterState = state("done", `Counted for ${esc(S.lastRoster)}. Now add the schedule.`);
+  else if (loaded && !roster && S.lastRoster && S.lastRoster !== S.day.date) rosterState = state("wrong", `The last roster you pasted is for ${esc(S.lastRoster)}, but this schedule is for ${esc(S.day.date)}.`);
+  return `<div class="uploads noprint${rosterDone ? " compact" : ""}">
+    <div class="card" id="scheduleCard"><h2>1. Schedule</h2>${scheduleState}
+      <label class="filebtn">${loaded ? "Choose a new PDF" : "Choose the schedule PDF"}<input type="file" id="pdf" accept=".pdf,application/pdf" hidden></label>
+      <textarea id="pasteSchedule" class="paste" rows="${rosterDone ? 1 : 2}" placeholder="Or paste the schedule here (Ctrl+V)"></textarea>
+      ${lastRead ? '<p class="muted">Something look wrong? <button data-act="report">Copy details</button> (names are hidden)</p>' : ""}
+      ${loaded ? "" : '<p class="muted">To save the PDF: in When To Work, open the printable schedule, press <kbd>Ctrl</kbd>+<kbd>P</kbd> and choose <b>Save as PDF</b>.</p>'}</div>
+    <div class="card" id="rosterCard"><h2>2. Roster</h2>${rosterState}
+      <textarea id="paste" class="paste" rows="${rosterDone ? 1 : 4}" placeholder="Paste the whole roster here (Ctrl+V)"></textarea>
+      ${rosterDone ? "" : '<p class="muted">Open the roster, click the small box above row 1, press <kbd>Ctrl</kbd>+<kbd>C</kbd>, then paste it here. Only the totals are kept.</p>'}</div>
+  </div>`;
+}
+function drawToday() {
+  const b = S.building, m = $("#main");
+  if (!S.day.people.length) {
+    const made = Object.keys(S.saved).sort((a, c) => dateValue(c) - dateValue(a));
+    m.innerHTML = uploads(b) + (made.length ? `<div class="bar">Or open a day you already made: <select id="day"><option value="">Choose a day</option>${made.map(d => `<option value="${esc(d)}">${esc(S.saved[d].dow)} ${esc(d)}</option>`).join("")}</select></div>` : "");
+    return;
+  }
+  const rostered = rosterNow() ? Object.keys(rosterNow().counts) : [];
+  const buildings = S.settings.buildings.filter(x => S.day.people.some(p => p.building === x) || S.day.open.some(o => o.building === x) || rostered.includes(x));
+  if (buildings.length && !buildings.includes(b)) { S.building = buildings.find(x => here(x).length) || buildings[0]; drawToday(); return; }
+  const days = [...new Set([...Object.keys(S.saved), S.day.date])].sort((a, c) => dateValue(c) - dateValue(a));
+  const dayName = d => `${d === S.day.date ? S.day.dow : S.saved[d].dow} ${d}`;
+  const counted = (rosterNow() && rosterNow().counts[b]) || Object.keys(S.day.headers[b] || {}).length;
+  if (!counted && !(S.day.skip || {})[b]) {
+    m.innerHTML = `<div class="bar">Day: <select id="day">${days.map(d => `<option value="${esc(d)}"${d === S.day.date ? " selected" : ""}>${esc(dayName(d))}</option>`).join("")}</select>
+      ${buildings.length > 1 ? `Location: <select id="building">${buildings.map(x => `<option value="${esc(x)}"${x === b ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>` : ""}</div>
+      ${uploads(b)}
+      ${everyone(b)}
+      ${todayPanel(b, true)}<div class="bar"><button data-act="skip">No roster today: make the sheet anyway</button></div>`;
+    return;
+  }
+  if (!S.day.plans[b]) { build(b); absorb(); save(); }
+  const sessions = allSessions(b);
+  const bar = `<div class="bar noprint">
+    Day: <select id="day">${days.map(d => `<option value="${esc(d)}"${d === S.day.date ? " selected" : ""}>${esc(dayName(d))}</option>`).join("")}</select>
+    ${buildings.length > 1 ? `Location: <select id="building">${buildings.map(x => `<option value="${esc(x)}"${x === b ? " selected" : ""}>${esc(x)}${(S.day.done || {})[x] ? " ✓" : ""}</option>`).join("")}</select>` : ""}
+    Time: <select id="time"><option value="all">All times</option>${sessions.map(l => `<option value="${l.time}"${String(S.time) === String(l.time) ? " selected" : ""}>${shortTime(l.time)}</option>`).join("")}</select>
+    <button class="main" data-act="pictures">${S.time === "all" ? "Looks good: save pictures" : "Save this picture"}</button>
+    <button data-act="sheet" title="One spreadsheet file with every session">Export to Sheets</button>
+    <details><summary>More</summary><div class="bar"><button data-act="print">Print</button><button data-act="copy">Copy for Excel</button>
+    <button data-act="shuffle">Shuffle</button><button data-act="redo">Start over</button><button data-act="newday">Delete this day</button></div></details></div>`;
+  m.innerHTML = bar + uploads(b) + todayPanel(b, false) + `<div id="below">${belowHTML(b)}</div>`;
+}
+// Everyone When To Work has at this location, whether or not they go on the sheet.
+function everyone(b) {
+  const groups = new Map(), ids = new Set();
+  const group = name => groups.get(name) || groups.set(name, new Map()).get(name);
+  const times = (list, key) => Object.entries(list[b] || {}).filter(([, keys]) => keys.includes(key)).map(([t]) => shortTime(+t));
+  for (const p of S.day.people.filter(p => p.building === b)) {
+    if (p.helper && S.day.people.some(o => !o.helper && o.key === p.key && o.building === b)) continue;   // already listed under their own position
+    const under = p.helper ? "Called in from elsewhere" : p.added ? "Added by you" : p.role;
+    const person = group(under).get(p.key) || group(under).set(p.key, { full: p.full, shifts: [] }).get(p.key);
+    ids.add(p.key);
+    if (!p.added) person.shifts.push(shortTime(p.start) + " to " + shortTime(p.end) + (p.floor ? ", " + p.floor + " floor" : ""));
+  }
+  S.day.open.filter(o => o.building === b).forEach((o, i) => group(o.role).set("open:" + i, { full: "No name yet", shifts: [shortTime(o.start) + " to " + shortTime(o.end)], open: true }));
+  const order = Object.keys(S.settings.roles), rank = r => order.includes(r) ? order.indexOf(r) : order.length;
+  const list = [...groups].sort((a, c) => rank(a[0]) - rank(c[0]));
+  const count = people => [...people.values()].filter(p => !p.open).length;
+  const line = (key, p) => {
+    const away = times(S.day.away, key), out = times(S.day.removed || {}, key);
+    const notes = [away.length ? "absent " + away.join(", ") : "", out.length ? "deleted " + out.join(", ") : "", (S.settings.people[key] || {}).role === "off" ? "left off" : ""].filter(Boolean).join("; ");
+    return '<li>' + esc(p.full) + ((S.settings.people[key] || {}).gender ? ' (' + esc(S.settings.people[key].gender) + ')' : '') + ' <span class="muted">' + esc(p.shifts.join(" and ")) + (notes ? " (" + esc(notes) + ")" : "") + '</span></li>';
+  };
+  return '<details class="card everyone noprint" data-list="everyone"' + (openLists.has("everyone") ? " open" : "") + '><summary><b>Everyone scheduled at ' + esc(b) + '</b>: ' + ids.size + ' people <span class="muted">(' + list.filter(([, p]) => count(p)).map(([r, p]) => count(p) + " " + esc(r)).join(", ") + ')</span></summary><div class="groups">' +
+    list.map(([role, people]) => '<div><h4>' + esc(role) + ' (' + count(people) + ')</h4><ul>' + [...people].map(([k, p]) => line(k, p)).join("") + '</ul></div>').join("") + '</div></details>';
+}
+
+function belowHTML(b) {
+  if (!S.day.plans[b]) { build(b); absorb(); save(); }
+  const list = ((S.day.done || {})[b] ? `<div class="good">Done: the pictures for ${esc(b)} were saved.</div>` : "") + alerts(b).map(a => `<div class="${a[0]}">${esc(a[1])}</div>`).join("");
+  const stale = S.day.stale[b] ? `<div>Something changed since your hand edits. <button data-act="apply">Redo assignments</button> (your moves will be replaced)</div>` : "";
+  const sheets = shownSessions(b).map(l => `<div class="row"><section class="session wrap"><input class="title" value="${esc(title(b))}">${sheetHTML(b, l)}<div class="noprint" style="margin-top:8px"><button data-act="copyPic" data-at="${l.time}">Copy this picture</button> <button data-act="delSession" data-at="${l.time}" title="Take this whole session off the sheet">Delete this session</button></div></section><aside class="side noprint">${timeBox(b, l.time)}</aside></div>`).join("");
+  const gone = goneAt(b), back = [
+    ...(gone.sessions || []).map(t => [shortTime(t) + " session", "session", t, ""]),
+    ...Object.entries(gone.columns || {}).flatMap(([t, keys]) => keys.map(k => [shortTime(+t) + " " + (gradeLabel(k.split("#")[0]) || "class") + " column", "column", +t, k]))];
+  const deleted = back.length ? `<div class="deleted noprint">Deleted: ${back.map(([label, kind, t, k]) => `${esc(label)} <button data-act="bring" data-kind="${kind}" data-time="${t}" data-key="${esc(k)}">Bring back</button>`).join(" · ")}</div>` : "";
+  return `<div class="alerts noprint">${stale}${list}${deleted}</div>${everyone(b)}
+    <div class="movebar noprint"><span>A move applies to:
+      <label><input type="radio" name="span" value="day"${wholeDay ? " checked" : ""}> the whole day</label>
+      <label><input type="radio" name="span" value="one"${wholeDay ? "" : " checked"}> that time only</label></span>
+      <span>Add someone: <input id="addName" placeholder="Name"> <select id="addRole"><option value="proctor">Proctor</option><option value="examiner">Examiner</option></select> <button data-act="add">Add</button></span>
+      <span class="history"><button data-act="undoEdit"${hist.undo.length ? "" : " disabled"} title="Undo the last change (Ctrl+Z)">↶ Undo</button> <button data-act="redoEdit"${hist.redo.length ? "" : " disabled"} title="Redo (Ctrl+Y)">↷ Redo</button></span></div>
+    ${sheets}
+    <p class="muted noprint">Drag a name into a box to add it there. Drag it onto another name to take that place. Drag it to the side to take it off. For reinforcements, open Admins or Supervisors under Extra and drag a name onto the sheet or into Extra. Clicking works too. Double-click a name for preferences. The + beside a table adds a column. Drag an extra room or color onto a row to change it, or onto an empty row to add it. To change a number of students, double-click it. To change a room, double-click its number and type a new one, or drag it onto another room to swap. ✕ on a column heading, or Delete this session, takes it off the sheet; Bring back restores it. Undo and Redo step through your changes. To change a color, drag an extra color onto a row, or drag one row\'s color onto another to swap.</p>`;
+}
+// Redraw under the rooms panel without disturbing what is being typed in it.
+function redrawBelow() {
+  const below = $("#below"), sum = $("#roomSum");
+  if (sum) sum.textContent = roomSummary(S.building);
+  if (below) holdScroll(() => below.innerHTML = belowHTML(S.building));
+}
+
+let roomsOpen = false;
+const roomSummary = b => { const list = roomsFor(b); return list.length ? `${list.length} rooms, ${list.reduce((n, c) => n + (+c.seats || 0), 0)} seats` : "none set up yet"; };
+function roomTable(rooms, today) {
+  if (!rooms.length) return "";
+  const at = today ? "data-today" : "data-room";
+  const number = (field, value, min) => `<input type="number" min="${min}" ${at}="${field}" value="${esc(value)}" style="width:70px">`;
+  const color = now => `<select ${at}="color">${S.settings.colors.map(c => `<option${c[0] === now ? " selected" : ""}>${esc(c[0])}</option>`).join("")}</select>`;
+  return `<div style="overflow-x:auto"><table class="edit"><tr>${today ? "<th>Have it</th>" : ""}<th>Room</th><th>Holds</th><th>Kids per color group</th><th>Proctors per group</th><th>Color</th>${today ? "" : "<th></th>"}</tr>
+    ${rooms.map((c, i) => `<tr data-i="${i}">${today ? `<td><input type="checkbox" data-today="use"${c.off ? "" : " checked"}></td>` : ""}<td><input ${at}="room" value="${esc(c.room)}" style="width:80px"></td><td>${number("seats", c.seats, 0)}</td><td>${number("batch", c.batch || c.seats, 1)}</td><td>${number("proctors", c.proctors, 0)}</td><td>${color(c.color)}</td>${today ? "" : '<td><button data-act="upRoom" title="Use this room sooner">↑</button> <button data-act="delRoom" title="Remove">✕</button></td>'}</tr>`).join("")}</table></div>`;
+}
+const draftSizes = () => `<p>No rooms yet, so the app drafts classes of <input type="number" id="perClass" min="1" value="${esc(S.settings.perClass)}" style="width:75px"> students with <input type="number" id="perClassProctors" min="0" value="${esc(S.settings.perClassProctors)}" style="width:65px"> proctors each.</p>`;
+function todayPanel(b, open) {
+  if (fromCard(b)) return `<div class="card noprint">Today's classes for ${esc(b)} come from the roster.</div>`;
+  const rooms = dayRooms(b);
+  return `<details class="card noprint" id="todayRooms"${open || roomsOpen ? " open" : ""}><summary><b>Today's rooms</b>: <span id="roomSum">${roomSummary(b)}</span></summary>
+    <p class="muted">Untick a room you don't have today, or change a number. This is for today only, unless you save it as your usual.</p>
+    ${rooms.length ? roomTable(rooms, true) : draftSizes()}
+    <div class="bar" style="margin:10px 0 0"><button data-act="todayAdd">+ Room</button>${rooms.length ? '<button data-act="keepRooms">Save as my usual</button><button data-act="usualBack">Back to my usual</button>' : ""}</div></details>`;
+}
+// Today's copy is made the first time something is changed.
+function editRooms(b) { S.day.rooms = S.day.rooms || {}; return S.day.rooms[b] = S.day.rooms[b] || JSON.parse(JSON.stringify(usualRooms(b))); }
+
+// Which dropdowns are open, so a redraw leaves them open.
+const openLists = new Set();
+document.addEventListener("toggle", e => { const id = e.target.dataset && e.target.dataset.list; if (id) openLists[e.target.open ? "add" : "delete"](id); }, true);
+// The Extra and Absent panel for one time.
+function timeBox(b, t) {
+  const plan = S.day.plans[b] || {}, away = S.day.away[b] || {};
+  const keys = [...new Set(here(b).map(p => p.key))].sort((x, y) => shortName(x).localeCompare(shortName(y)));
+  const chip = k => `<span class="chip${selected === k ? " sel" : ""}" draggable="true" data-key="${esc(k)}">${esc(shortName(k))}${roleOf(here(b).find(p => p.key === k && p.start <= t && t < p.end) || here(b).find(p => p.key === k)) === "examiner" ? " <small>examiner</small>" : ""}</span>`;
+  const box = (tray, name, items, empty) => `<div class="tray drop" data-tray="${tray}" data-time="${t}"><b>${name}</b>${items.join("") || `<span class="muted">${empty}</span>`}</div>`;
+  const gone = keys.filter(k => (away[t] || []).includes(k));
+  const spare = keys.filter(k => onShift(b, k, t) && !gone.includes(k) && !Object.values(plan[t] || {}).includes(k));
+  const out = removed(b, t).filter(k => keys.includes(k));
+  const inUse = new Set(groupsAt(b, t).map(g => g.color));
+  const spareColors = S.settings.colors.filter(c => !inUse.has(c[0])).map(c => `<span class="paint${selectedColor === c[0] ? " sel" : ""}" draggable="true" data-color="${esc(c[0])}" data-time="${t}" style="background:${c[1]};color:${ink(c[1])}">${esc(c[0])}</span>`);
+  const usedRooms = new Set(layout(b, t).columns.flatMap(o => o.used.map(c => cleanRoom(c.room))));
+  const spareRooms = [...new Set(roomsFor(b).map(r => cleanRoom(r.room)))].filter(x => x && !usedRooms.has(x)).map(x => `<span class="roomcard${selectedRoom === x ? " sel" : ""}" draggable="true" data-newroom="${esc(x)}" data-time="${t}">${esc(x)}</span>`);
+  return `<div class="card"><h2>${shortTime(t)}</h2>
+    ${box("spare", "Extra", spare.map(k => `<div class="person">${chip(k)}<button data-act="delPerson" data-key="${esc(k)}" data-time="${t}" title="Delete from today">✕</button></div>`), "Nobody")}
+    ${HELPERS.map(([name, kind]) => {
+      const list = helpersAt(b, t, kind), id = t + ":" + name;
+      return `<details class="helpers" data-list="${id}"${openLists.has(id) ? " open" : ""}><summary><b>${name}</b> (${list.length})</summary>${list.map(([k, from]) => `<span class="chip${selected === k ? " sel" : ""}" draggable="true" data-key="${esc(k)}">${esc(shortName(k))}${from ? ` <small class="muted">${esc(from)}</small>` : ""}</span>`).join("") || '<span class="muted">None on at this time</span>'}</details>`;
+    }).join("")}
+    ${box("away", "Absent", gone.map(chip), "Drag here")}
+    <div class="colors"><b>Extra rooms</b>${spareRooms.join("") || '<span class="muted">All in use</span>'}<button class="add" data-act="newRoomHere">+ Room</button></div>
+    <div class="colors"><b>Extra colors</b>${spareColors.join("") || '<span class="muted">All in use</span>'}<button class="add" data-act="newColor">+ Color</button></div>
+    ${out.length ? `<div class="deleted">Deleted: ${out.map(k => `${esc(shortName(k))} <button data-act="restore" data-key="${esc(k)}" data-time="${t}">Undo</button>`).join(" ")}</div>` : ""}</div>`;
+}
+
+function renderPeople() {
+  const st = S.settings, keys = Object.keys(st.people).sort((a, b) => (st.people[a].full || a).localeCompare(st.people[b].full || b));
+  const rooms = [...new Set(Object.values(st.rooms).flat(2).map(c => String(c.room || "").trim()).filter(Boolean))].sort();
+  const opt = (value, text, now) => `<option value="${esc(value)}"${value === (now || "") ? " selected" : ""}>${esc(text)}</option>`;
+  $("#main").innerHTML = `<div class="card"><h2>People and preferences</h2><p>Names appear here after you paste a schedule. Leave a box as it is to let the app decide. Tick grades only for someone who should do just those.</p>
+    <p>Try to put one male and one female proctor in every class of grades <input id="mixGrades" value="${esc(st.mixGrades || "")}" style="width:110px" placeholder="for example K, 1, 2"> (empty switches this off). Set each proctor's gender below, once.</p>
+    <div class="bar"><input id="find" placeholder="Find a name"></div>
+    <div style="overflow-x:auto"><table class="edit"><tr><th>Name</th><th>Shown on sheet as</th><th>Gender</th><th>Role</th><th>Always this color</th><th>Always this room</th><th>Only these grades</th><th>Pair with</th><th></th></tr>
+    ${keys.map(k => { const p = st.people[k]; return `<tr data-person="${esc(k)}"><td>${esc(p.full || k)}</td>
+      <td><input data-pref="show" value="${esc(p.show || "")}" placeholder="${esc(shortName(k))}" style="width:130px"></td>
+      <td><select data-pref="gender">${opt("", "Not set", p.gender)}${opt("F", "Female", p.gender)}${opt("M", "Male", p.gender)}</select></td>
+      <td><select data-pref="role">${opt("", "As scheduled", p.role)}${opt("examiner", "Examiner", p.role)}${opt("proctor", "Proctor", p.role)}${opt("off", "Leave off", p.role)}</select></td>
+      <td><select data-pref="color">${opt("", "Any", p.color)}${st.colors.map(c => opt(c[0], c[0], p.color)).join("")}</select></td>
+      <td><select data-pref="room">${opt("", "Any", p.room)}${rooms.map(r => opt(r, r, p.room)).join("")}</select></td>
+      <td style="white-space:nowrap">${["K","1","2","3","4","5","6","7","8"].map(g => `<label><input type="checkbox" data-grade="${g}"${(p.grades || []).includes(g) ? " checked" : ""}>${g}</label>`).join(" ")}</td>
+      <td><select data-pref="partner" style="max-width:170px">${opt("", "Anyone", p.partner)}${keys.filter(o => o !== k).map(o => opt(o, st.people[o].full || o, p.partner)).join("")}</select></td>
+      <td><button data-act="forget" title="Remove from this list">✕</button></td></tr>`; }).join("")}
+    </table></div>${keys.length ? "" : '<p class="muted">No names yet.</p>'}</div>`;
+}
+
+function renderRooms() {
+  const st = S.settings, b = S.building, rooms = usualRooms(b);
+  $("#main").innerHTML = `<div class="card"><h2>Rooms</h2>
+    <div class="bar">Building: <select id="building">${st.buildings.map(x => `<option${x === b ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+    <p>These are the <b>usual</b> rooms, used every day. For a change on one day only, use <b>Today's rooms</b> on the Today screen.</p>
+    <p>At each time, every grade gets its own rooms, and each room has one examiner. The biggest grade picks first; spare examiners open more rooms so classes are smaller. A room with more students than one color group (like 002) is split into several groups and keeps one examiner. Rooms higher in this list are used first.</p>
+    <p>Don't open another room if classes would have fewer than <input type="number" id="minClass" min="1" value="${esc(st.minClass)}" style="width:70px"> students.</p>
+    ${fromCard(b) ? `<p><b>Today's roster names the examiner, color and room for ${esc(b)}</b>, so the sheet follows the roster.</p>` : ""}
+    ${rooms.length || fromCard(b) ? "" : draftSizes()}
+    ${roomTable(rooms, false)}
+    <div class="bar"><button class="main" data-act="addRoom">+ Room</button></div></div>`;
+}
+
+function renderSetup() {
+  const st = S.settings;
+  $("#main").innerHTML = `
+    <div class="card"><h2>Colors</h2><table class="edit">${st.colors.map((c, i) => `<tr data-color="${i}"><td><input type="color" data-c="1" value="${esc(c[1])}"></td><td><input data-c="0" value="${esc(c[0])}"></td><td><button data-act="delColor">✕</button></td></tr>`).join("")}</table><button data-act="addColor">+ Color</button></div>
+    <div class="card"><h2>When To Work roles</h2><table class="edit">${Object.keys(st.roles).map(r => `<tr data-wtw="${esc(r)}"><td>${esc(r)}</td><td><select data-wtwrole>${[["examiner","Examiner"],["proctor","Proctor"],["off","Not on the sheet"]].map(o => `<option value="${o[0]}"${st.roles[r] === o[0] ? " selected" : ""}>${o[1]}</option>`).join("")}</select></td></tr>`).join("")}</table>
+      <div class="bar"><input id="newRole" placeholder="Another role, spelled as in When To Work"><button data-act="addRole">Add role</button></div></div>
+    <div class="card"><h2>Buildings and session times</h2><p>Buildings (one per line, spelled as in When To Work)</p><textarea id="buildings" rows="5" cols="30" style="font:inherit">${esc(st.buildings.join("\n"))}</textarea>
+      <p>Session times, used only when there is no roster</p><input id="times" size="40" value="${esc(st.times.join(", "))}"></div>
+    <div class="card"><h2>Backup, or move to another computer</h2><div class="bar"><button data-act="backup">Save a backup file</button><label>Load a backup: <input type="file" id="restore" accept=".json"></label></div>
+      <p class="muted">Everything stays on this computer. The backup holds staff names and settings, no student details.</p></div>`;
+}
+
+/* ---------- actions ---------- */
+const actions = {
+  print: () => window.print(),
+  pictures: savePictures,
+  copyPic: copyPicture,
+  copy: copyForExcel,
+  report: copyReport,
+  addCols: el => editHeading(+el.dataset.at),
+  newRoomHere: () => newRoomHere(),
+  newColor: () => newColor(),
+  delRow: el => deleteRow(+el.dataset.time, el.dataset.id),
+  examOut: el => examinerOut(el.dataset.key, +el.dataset.time),
+  undoEdit: () => stepHistory(true),
+  redoEdit: () => stepHistory(false),
+  delCol: el => deleteColumn(+el.dataset.time, el.dataset.key),
+  delSession: el => deleteSession(+el.dataset.at),
+  bring: el => bringBack(el.dataset.kind, +el.dataset.time, el.dataset.key),
+  sheet: exportSheet,
+  shuffle: () => { if (S.day.edited[S.building] && !confirm("Shuffle and replace your hand changes?")) return; S.day.seed++; build(S.building); },
+  apply: () => build(S.building),
+  todayAdd: () => { const list = editRooms(S.building); list.push(newRoom(list)); roomsOpen = true; refresh(S.building); },
+  keepRooms: () => { S.settings.rooms[S.building] = JSON.parse(JSON.stringify(dayRooms(S.building))); delete S.day.rooms[S.building]; S.settings.rooms[S.building].forEach(r => delete r.hand); roomsOpen = true; toast("Saved. These are now your usual rooms."); },
+  usualBack: () => { delete (S.day.rooms || {})[S.building]; roomsOpen = true; refresh(S.building); },
+  skip: () => { (S.day.skip = S.day.skip || {})[S.building] = true; },
+  delPerson: el => setRemoved(el.dataset.key, +el.dataset.time, true),
+  restore: el => setRemoved(el.dataset.key, +el.dataset.time, false),
+  redo: () => { delete S.day.away[S.building]; delete (S.day.removed || {})[S.building]; delete (S.day.swaps || {})[S.building]; delete (S.day.paint || {})[S.building]; delete (S.day.split || {})[S.building]; delete (S.day.out || {})[S.building]; delete (S.day.extra || {})[S.building]; delete (S.day.typed || {})[S.building]; build(S.building); toast("Assignments redone."); },
+  reset: () => {
+    const was = S.day.date;
+    keepDay(); S.day = emptyDay(); S.lastRoster = ""; S.time = "all"; selected = null; selectedColor = null; tab = "today"; rebase();
+    toast(was ? `Ready for a new day. ${was} is still saved.` : "Ready for a new day.");
+  },
+  newday: () => {
+    if (!confirm(`Delete the schedule and counts for ${S.day.date}? Your preferences and rooms stay.`)) return;
+    delete S.saved[S.day.date]; delete S.rosters[S.day.date]; if (S.lastRoster === S.day.date) S.lastRoster = "";
+    const next = Object.keys(S.saved).sort((a, c) => dateValue(c) - dateValue(a))[0];
+    S.day = next ? S.saved[next] : emptyDay(); S.time = "all"; rebase();
+  },
+  setupRooms: () => { tab = "rooms"; },
+  add: () => {
+    const full = $("#addName").value.trim().replace(/\s+/g, " "); if (!full) return;
+    const key = keyOf(full), role = $("#addRole").value, b = S.building;
+    Object.values((S.day.removed || {})[b] || {}).forEach(list => { const i = list.indexOf(key); if (i >= 0) list.splice(i, 1); });
+    S.day.people.push({ key, full, role, building: b, start: 0, end: 1440, added: true });
+    S.settings.people[key] = Object.assign({ full }, S.settings.people[key]);
+    toast(`${full} is under "Extra". Drag the name onto the sheet.`);
+  },
+  forget: el => { const k = el.closest("tr").dataset.person; delete S.settings.people[k]; refreshAll(); },
+  addRoom: () => { const list = (S.settings.rooms[S.building] = usualRooms(S.building)); list.push(newRoom(list)); usualChanged(S.building); },
+  delRoom: el => { usualRooms(S.building).splice(+el.closest("tr").dataset.i, 1); usualChanged(S.building); },
+  upRoom: el => { const list = usualRooms(S.building), i = +el.closest("tr").dataset.i; if (i) { list.splice(i - 1, 0, ...list.splice(i, 1)); usualChanged(S.building); } },
+  addColor: () => { S.settings.colors.push(["Color " + (S.settings.colors.length + 1), "#cccccc"]); },
+  delColor: el => { if (S.settings.colors.length > 1) S.settings.colors.splice(+el.closest("tr").dataset.color, 1); },
+  addRole: () => { const v = $("#newRole").value.trim(); if (v) S.settings.roles[v] = "off"; },
+  backup: () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: STORE, settings: S.settings }, null, 1)], { type: "application/json" }));
+    a.download = "assignment-settings.json"; a.click(); URL.revokeObjectURL(a.href);
+  }
+};
+function newRoom(list) {
+  const free = S.settings.colors.find(c => !list.some(r => r.color === c[0])) || S.settings.colors[0];
+  return { room: "", seats: 20, batch: 20, proctors: 2, color: free[0] };
+}
+
+function sideDialog(html, save) {
+  const dlg = $("#dlg");
+  dlg.innerHTML = html + '<div class="bar"><button class="main" id="sideOk">Add</button><button id="sideNo">Cancel</button></div>';
+  dlg.showModal();
+  const first = dlg.querySelector("input"); first.focus();
+  const ok = () => { if (save()) { dlg.close(); window.save(); render(); } };
+  $("#sideOk").onclick = ok; $("#sideNo").onclick = () => dlg.close();
+  first.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok(); } };
+}
+function newRoomHere() {
+  const b = S.building;
+  sideDialog('<h3 style="margin-top:0">New room in ' + esc(b) + '</h3><p>Room number: <input id="sideRoom" size="10"></p><p><label><input type="checkbox" id="sideKeep"> Keep it for other days too</label></p><p class="muted">Then drag it onto the table.</p>', () => {
+    const room = cleanRoom($("#sideRoom").value);
+    if (!room) { toast("Type the room number."); return false; }
+    const list = editRooms(b), has = list.find(r => cleanRoom(r.room) === room);
+    if (has && !has.off) { toast("Room " + room + " is already there."); return false; }
+    if (has) has.off = false; else list.push(Object.assign(newRoom(list), { room, hand: true }));
+    if ($("#sideKeep").checked) {
+      const usual = S.settings.rooms[b] = S.settings.rooms[b] || [];
+      if (!usual.some(r => cleanRoom(r.room) === room)) usual.push(Object.assign(newRoom(usual), { room, hand: true }));
+    }
+    return true;
+  });
+}
+function newColor() {
+  sideDialog('<h3 style="margin-top:0">New color</h3><p>Name: <input id="sideName" size="14" placeholder="Teal"></p><p>Color: <input type="color" id="sideHex" value="#14b8a6"></p><p class="muted">Then drag it onto the table.</p>', () => {
+    const name = $("#sideName").value.trim();
+    if (!name) { toast("Type a name for the color."); return false; }
+    if (colorNamed(name)) { toast("There is already a color called " + colorNamed(name) + "."); return false; }
+    S.settings.colors.push([name, $("#sideHex").value]);
+    return true;
+  });
+}
+
+/* ---------- events ---------- */
+document.addEventListener("paste", e => {
+  const box = document.activeElement, text = e.clipboardData.getData("text/plain");
+  const typing = /^(INPUT|TEXTAREA)$/.test(box.tagName) && !["radio", "file", "checkbox"].includes(box.type);
+  if (typing && !box.classList.contains("paste") && (box.id === "buildings" || !(text.length > 200 && text.includes("\n")))) return;
+  e.preventDefault();
+  handlePaste(text);
+});
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || tab !== "today" || $("#dlg").open) return;
+  const el = document.activeElement;
+  if (el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !["radio", "checkbox", "file", "button"].includes(el.type)) || el.isContentEditable)) return;   // keep the browser's own undo while typing
+  const k = e.key.toLowerCase();
+  if (k === "z" && !e.shiftKey) stepHistory(true); else if (k === "y" || (k === "z" && e.shiftKey)) stepHistory(false); else return;
+  e.preventDefault(); save(); render();
+});
+document.addEventListener("click", e => {
+  const el = e.target;
+  if (el.closest("#nav button")) { tab = el.closest("button").dataset.tab; render(); return; }
+  const act = el.closest("[data-act]");
+  if (act) { actions[act.dataset.act](act); save(); render(); return; }
+  const head = el.closest("[data-head]");
+  if (head) { editHeading(parseInt(head.dataset.head, 10)); return; }
+  if (tab !== "today") return;
+  if (el.closest(".movebar")) return;   // picking whole day or one time keeps what is selected
+  const card = el.closest(".roomcard");
+  if (card) { selectedRoom = selectedRoom === card.dataset.newroom ? null : card.dataset.newroom; selectedColor = selected = null; render(); return; }
+  if (selectedRoom) { const room = selectedRoom; selectedRoom = null; placeRoom(el, room); return; }
+  const paint = el.closest(".paint");
+  if (paint) { selectedColor = selectedColor === paint.dataset.color ? null : paint.dataset.color; selected = null; render(); return; }
+  if (selectedColor) {
+    const row = el.closest("td[data-group]"), color = selectedColor;
+    selectedColor = null;
+    const blank = el.closest("td[data-blank]");
+    if (row) swapColor(row.dataset.group, color, +row.dataset.time); else { if (blank) { addRow(+blank.dataset.time, blank.dataset.col, { color }); save(); } render(); }
+    return;
+  }
+  const tally = el.closest(".tally");
+  if (tally && !selected) { if (e.detail >= 2) editCount(tally.dataset.id, +tally.dataset.time); return; }
+  const number = el.closest(".room");
+  if (number && !selected) { if (e.detail >= 2) editRoom(number.dataset.room, +number.dataset.time, (number.closest("td[data-group]") || { dataset: {} }).dataset.group); return; }
+  const chip = el.closest(".chip"), target = el.closest(".drop");
+  if (chip && e.detail === 2) { showPerson(chip.dataset.key); return; }
+  if (selected && chip && chip.closest(".tray") && selectedFrom) { move(chip.dataset.key, selectedFrom); return; }
+  if (selected && target && (!chip || chip.dataset.key !== selected)) {
+    const to = targetOf(target);
+    move(selected, to); return;
+  }
+  if (chip) {
+    const cell = chip.closest("[data-slot]");
+    selected = selected === chip.dataset.key ? null : chip.dataset.key;
+    selectedFrom = selected && cell ? targetOf(cell) : null;
+    render();
+  } else if (selected) { selected = null; render(); }
+});
+function showPerson(key) {
+  selected = null; tab = "people"; render();
+  const row = [...document.querySelectorAll("[data-person]")].find(r => r.dataset.person === key);
+  if (row) { row.scrollIntoView({ block: "center" }); row.style.background = "#fff4ce"; }
+}
+const targetOf = el => el.dataset.tray ? { tray: el.dataset.tray, time: +el.dataset.time } : el.dataset.box ? { box: el.dataset.box, time: +el.dataset.time } : { slot: el.dataset.slot, time: +el.dataset.time };
+let dragKey = null, dragRoom = null, dragColor = null;
+document.addEventListener("dragstart", e => {
+  dragKey = dragRoom = dragColor = dragNew = null;   // a redrawn page may not have ended the last drag
+  const card = e.target.closest && e.target.closest(".roomcard");
+  if (card) { dragNew = card.dataset.newroom; e.dataTransfer.setData("text/plain", dragNew); return; }
+  const n = e.target.closest && e.target.closest(".room");
+  if (n) { dragRoom = { room: n.dataset.room, time: +n.dataset.time }; e.dataTransfer.setData("text/plain", dragRoom.room); return; }
+  const c = e.target.closest && e.target.closest(".chip");
+  if (!c) {   // not a name: a color from the side, or a row's own color
+    const p = e.target.closest && e.target.closest(".paint, td[data-group]");
+    if (p) { dragColor = p.dataset.color; dragSide = p.classList.contains("paint"); e.dataTransfer.setData("text/plain", dragColor); }
+    return;
+  }
+  dragKey = c.dataset.key; e.dataTransfer.setData("text/plain", dragKey); });
+const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+document.addEventListener("dragover", e => {
+  if (hasFiles(e)) { e.preventDefault(); return; }
+  if (dragNew) { const t = e.target.closest && e.target.closest("td[data-group], td[data-blank], th[data-head]"); if (t) { e.preventDefault(); t.classList.add("over"); } return; }
+  if (dragColor) { const row = e.target.closest && e.target.closest(dragSide ? "td[data-group], td[data-blank], th[data-head]" : "td[data-group]"); if (row) { e.preventDefault(); row.classList.add("over"); } return; }
+  if (dragRoom) { const r = e.target.closest && e.target.closest("[data-room]"); if (r) { e.preventDefault(); r.classList.add("over"); } return; }
+  const t = e.target.closest && e.target.closest(".drop"); if (t && dragKey) { e.preventDefault(); t.classList.add("over"); } });
+document.addEventListener("dragleave", e => { const t = e.target.closest && e.target.closest(".drop, [data-room], td[data-group], td[data-blank], th[data-head]"); if (t) t.classList.remove("over"); });
+document.addEventListener("drop", e => {
+  e.preventDefault();
+  if (hasFiles(e) && e.dataTransfer.files.length) { openFile(e.dataTransfer.files[0]); return; }
+  if (dragNew) { const room = dragNew; dragNew = null; placeRoom(e.target.nodeType === 1 ? e.target : e.target.parentElement, room); return; }
+  if (dragColor) {
+    const color = dragColor, row = e.target.closest && e.target.closest("td[data-group]");
+    const blank = e.target.closest && e.target.closest("td[data-blank], th[data-head]");
+    dragColor = null;
+    if (row) swapColor(row.dataset.group, color, +row.dataset.time);
+    else if (blank && dragSide) { addRow(+blank.dataset.time, blank.dataset.col, { color }); save(); render(); }
+    return;
+  }
+  if (dragRoom) {
+    const from = dragRoom, r = e.target.closest && e.target.closest("[data-room]");
+    dragRoom = null;
+    if (!r) return;
+    if (!wholeDay && +r.dataset.time !== from.time) toast("With \"that time only\", drop the room on the same time.");
+    else swapRooms(from.room, r.dataset.room, from.time);
+    return;
+  }
+  const t = e.target.closest && e.target.closest(".drop");
+  if (t && dragKey) { const target = targetOf(t); const k = dragKey; dragKey = null; move(k, target); }
+});
+document.addEventListener("dragend", () => { dragKey = null; dragRoom = null; dragColor = dragNew = null; document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); });
+
+// Remember only what was opened by hand, so the panel is closed again over a finished sheet.
+document.addEventListener("click", e => { const sum = e.target.closest("#todayRooms > summary"); if (sum) roomsOpen = !sum.parentElement.open; });
+document.addEventListener("input", e => {
+  if (e.target.id === "find") { const q = e.target.value.toLowerCase(); document.querySelectorAll("[data-person]").forEach(r => r.classList.toggle("hidden", !r.textContent.split("\n")[0].toLowerCase().includes(q))); }
+});
+document.addEventListener("change", e => {
+  const el = e.target, st = S.settings;
+  if (el.dataset.today) {
+    const c = editRooms(S.building)[+el.closest("tr").dataset.i], field = el.dataset.today;
+    if (field === "use") c.off = !el.checked;
+    else c[field] = ["seats", "batch", "proctors"].includes(field) ? Math.max(0, Math.round(+el.value || 0)) : el.value.trim();
+    refresh(S.building); save(); redrawBelow(); return;
+  }
+  if (el.id === "pdf") { openFile(el.files[0]); el.value = ""; return; }
+  if (el.classList.contains("paste") || el.id === "find" || el.id === "addName" || el.id === "addRole" || el.id === "newRole") return;
+  if (el.id === "building") { S.building = el.value; S.time = "all"; selected = null; }
+  else if (el.id === "day") { openDay(el.value); }
+  else if (el.id === "time") { S.time = el.value; selected = null; }
+  else if (el.id === "mixGrades") { st.mixGrades = el.value.trim(); refreshAll(); }
+  else if (el.id === "minClass") { st.minClass = Math.max(1, Math.round(+el.value || 1)); refreshAll(); }
+  else if (el.id === "perClass" || el.id === "perClassProctors") { st[el.id] = Math.max(el.id === "perClass" ? 1 : 0, Math.round(+el.value || 0)); refreshAll(); }
+  else if (el.name === "span") { wholeDay = el.value === "day"; }
+  else if (el.classList.contains("title")) { S.day.titles[S.building] = el.value.trim(); document.querySelectorAll(".title").forEach(x => x.value = title(S.building)); }
+  else if (el.dataset.grade) { st.people[el.closest("tr").dataset.person].grades = [...el.closest("td").querySelectorAll("input:checked")].map(x => x.dataset.grade); refreshAll(); }
+  else if (el.dataset.pref) { st.people[el.closest("tr").dataset.person][el.dataset.pref] = el.value.trim(); refreshAll(); }
+  else if (el.dataset.room) {
+    const c = usualRooms(S.building)[+el.closest("tr").dataset.i], f = el.dataset.room;
+    c[f] = ["seats", "batch", "proctors"].includes(f) ? Math.max(0, Math.round(+el.value || 0)) : el.value.trim();
+    usualChanged(S.building);
+  }
+  else if (el.dataset.c) {
+    const i = +el.closest("tr").dataset.color, f = +el.dataset.c, old = st.colors[i][0];
+    st.colors[i][f] = el.value.trim();
+    if (f === 0) {                           // renaming a color keeps it on classes and people
+      [...Object.values(st.rooms), ...Object.values(S.day.rooms || {})].flat(2).forEach(c => { if (c.color === old) c.color = st.colors[i][0]; });
+      Object.values(st.people).forEach(p => { if (p.color === old) p.color = st.colors[i][0]; });
+    }
+  }
+  else if (el.hasAttribute("data-wtwrole")) { st.roles[el.closest("tr").dataset.wtw] = el.value; refreshAll(); }
+  else if (el.id === "buildings") { st.buildings = el.value.split("\n").map(x => x.trim()).filter(Boolean); if (!st.buildings.includes(S.building)) S.building = st.buildings[0] || ""; }
+  else if (el.id === "times") { const list = el.value.split(",").map(x => x.trim()).filter(x => toMin(x) != null); if (list.length) { st.times = list; refreshAll(); } else toast("Write times like 8:00 AM, 10:00 AM."); }
+  else if (el.id === "restore") { restore(el.files[0]); return; }
+  save();
+  if (["building", "day", "time"].includes(el.id)) render();
+  else if (tab === "today" && (el.id === "perClass" || el.id === "perClassProctors")) redrawBelow();
+
+});
+function restore(file) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.app !== STORE || !d.settings) throw 0;
+      S.settings = withDefaults(d.settings); tidyPeople(); refreshAll(); save(); render(); toast("Backup loaded.");
+    } catch (e) { toast("That isn't a backup from this app."); }
+  };
+  r.readAsText(file);
+}
+
+function editHeading(time) {
+  const b = S.building, dlg = $("#dlg");
+  if (layout(b, time).card) { toast("These groups come from the roster. Change them there, then paste it again."); return; }
+  const now = countsFor(b, time) || {};
+  const grades = Object.keys(now).filter(g => gradeRank(g) < 99).sort((a, c) => gradeRank(a) - gradeRank(c));
+  const row = (g, n) => `<p data-row>Grade <input data-g value="${esc(g)}" size="5" placeholder="K, 1, 2"> Students <input data-n type="number" min="0" value="${esc(n)}" style="width:90px"></p>`;
+  dlg.innerHTML = `<h3 style="margin-top:0">${shortTime(time)}: add a column or change the students in each grade</h3>
+    <div id="gradeRows">${[...grades, "", ""].map(g => row(g, g ? now[g] : "")).join("")}</div>
+    <p><button id="hMore">+ Add another grade</button></p>
+    <div class="bar"><button class="main" id="hOk">Save</button>${(S.day.headers[b] || {})[time] ? '<button id="hBack">Use the roster\'s numbers</button>' : ""}<button id="hCancel">Cancel</button></div>`;
+  const done = () => { dlg.close(); delete ((S.day.typed || {})[b] || {})[time]; refresh(b); save(); render(); };
+  dlg.showModal();
+  $("#hMore").onclick = () => { $("#gradeRows").insertAdjacentHTML("beforeend", row("", "")); const boxes = dlg.querySelectorAll("[data-g]"); boxes[boxes.length - 1].focus(); };
+  $("#hOk").onclick = () => {
+    const next = {};
+    Object.keys(now).filter(g => gradeRank(g) === 99).forEach(g => next[g] = now[g]);
+    dlg.querySelectorAll("[data-row]").forEach(row => { const g = row.querySelector("[data-g]").value.trim().toUpperCase(), n = +row.querySelector("[data-n]").value; if (g && n > 0) next[g] = (next[g] || 0) + n; });
+    const all = (S.day.headers[b] = S.day.headers[b] || {});
+    if (Object.keys(next).length) all[time] = next; else delete all[time];
+    done();
+  };
+  if ($("#hBack")) $("#hBack").onclick = () => { delete S.day.headers[b][time]; done(); };
+  $("#hCancel").onclick = () => dlg.close();
+}
+
+tidyPeople(); absorb();
+render();
+</script>
+</body>
+</html>
